@@ -1,4 +1,4 @@
-.App {
+/* .App {
   text-align: center;
 }
 
@@ -35,4 +35,50 @@
   to {
     transform: rotate(360deg);
   }
+} */
+
+.app-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background-color: #e0f7f5; /* 화면의 배경색 설정 */
+  min-height: 100vh;
 }
+
+h1 {
+  margin: 20px;
+  font-size: 2rem;
+  color: #333;
+}
+
+.content-container {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-around;
+  width: 80%;
+  margin-top: 20px;
+}
+
+.weather-info, .weather-chart {
+  background-color: #f7f7f7;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  width: 45%; /* Weather와 WeatherChart 각각의 크기 조정 */
+}
+
+.recommendation-button {
+  margin-top: 30px;
+  padding: 10px 20px;
+  background-color: #b7e778;
+  border: none;
+  border-radius: 5px;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.recommendation-button:hover {
+  background-color: #a1d66e;
+}
+
