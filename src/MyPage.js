@@ -53,7 +53,7 @@ function MyPage() {
     )
       .then(() => {
         sessionStorage.removeItem("jwt"); // JWT 제거
-        alert("로그아웃 되었습니다.");
+        alert("로그아웃 되었습니다....");
         navigate("/"); 
       })
       .catch(error => {
