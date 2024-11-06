@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 
-function Weather({ location, customLocationName, onWeatherData, displayWeather = true }) {
+export default function Weather({ location, onWeatherData, displayWeather = true }) {
   const [weatherData, setWeatherData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -57,7 +57,7 @@ function Weather({ location, customLocationName, onWeatherData, displayWeather =
             <p>{error}</p>
           ) : weatherData ? (
             <div>
-              <p>지역: {customLocationName || weatherData.name}</p>
+              <p>지역: {weatherData.name}</p>
               <p>온도: {weatherData.main.temp}°C</p>
               <p>날씨: {getCustomWeatherDescription(weatherData.weather[0].description)}</p>
               <p>습도: {weatherData.main.humidity}%</p>
@@ -70,4 +70,4 @@ function Weather({ location, customLocationName, onWeatherData, displayWeather =
   );
 }
 
-export default Weather;
+

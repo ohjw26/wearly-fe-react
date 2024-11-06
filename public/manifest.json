@@ -1,25 +1,70 @@
 {
-  "short_name": "React App",
-  "name": "Create React App Sample",
+  "id": "/Wearly",
+  "dir": "ltr",
+  "lang": "en",
+  "name": "Wearly",
+  "scope": "/",
+  "display": "standalone",
+  "start_url": "/",
+  "short_name": "Wearly",
+  "theme_color": "#FFFFFF",
+  "description": "Provides weather-based fashion recommendations to help you choose the best outfit for the day.",
+  "orientation": "any",
+  "background_color": "#dff7f5",
+  "prefer_related_applications": false,
+  "display_override": [
+    "window-controls-overlay"
+  ],
+  "features": [
+    "Weather-based recommendations",
+    "Fashion suggestions",
+    "Real-time weather updates"
+  ],
   "icons": [
     {
-      "src": "favicon.ico",
-      "sizes": "64x64 32x32 24x24 16x16",
-      "type": "image/x-icon"
+      "src": "/Wearly_logo_192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "logo192.png",
+      "src": "/Wearly_logo_192.png",
+      "sizes": "192x192",
       "type": "image/png",
-      "sizes": "192x192"
+      "purpose": "maskable"
     },
     {
-      "src": "logo512.png",
+      "src": "/Wearly_logo_512.png",
+      "sizes": "512x512",
       "type": "image/png",
-      "sizes": "512x512"
+      "purpose": "any"
+    },
+    {
+      "src": "/Wearly_logo_512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
-  "start_url": ".",
-  "display": "standalone",
-  "theme_color": "#000000",
-  "background_color": "#ffffff"
+  "categories": [
+    "lifestyle",
+    "fashion"
+  ],
+  "launch_handler": {
+    "client_mode": "navigate-existing"
+  },
+  "shortcuts": [
+    {
+      "name": "Get Outfit Recommendation",
+      "short_name": "Outfit",
+      "description": "Get a fashion recommendation based on the current weather.",
+      "url": "/recommendation",
+      "icons": [
+        {
+          "src": "/Wearly_logo_256.png",
+          "sizes": "256x256"
+        }
+      ]
+    }
+  ]
 }

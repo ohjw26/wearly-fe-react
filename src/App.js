@@ -1,13 +1,21 @@
 import './App.css';
 import React, { useState, useEffect } from 'react';
-import { BrowserRouter as Router, Route, Routes, useNavigate } from 'react-router-dom';
-import Weather from './Weather';
-import WeatherChart from './WeatherChart';
-import RecommendationPage from './RecommendationPage'; // 코디 추천 페이지 추가
+import axios from 'axios';
+import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
+import RecommendationPage from './RecommendationPage';
+import NaverCallback from './NaverCallback';
+import { GoogleOAuthProvider } from '@react-oauth/google';
+import Login from './Login';
+import KakaoRedirect from './KakaoRedirect';
+import HomePage from './HomePage';
+import MyPage from './MyPage';
 
 function App() {
   const [location, setLocation] = useState({ latitude: null, longitude: null });
+  const [isAuthenticated, setIsAuthenticated] = useState(!!sessionStorage.getItem("jwt"));
+  const [user, setUser] = useState(null);
 
+  // 현재 위치 정보(Geolocation)
   useEffect(() => {
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
@@ -24,39 +32,57 @@ function App() {
     }
   }, []);
 
-  const HomePage = () => {
-    const navigate = useNavigate(); // 페이지 이동을 위한 useNavigate 훅
-
-    const handleButtonClick = () => {
-      navigate('/recommendation'); // 버튼 클릭 시 추천 페이지로 이동
+  // 카카오 JWT 인증 상태 업데이트
+  useEffect(() => {
+    const updateAuthStatus = () => {
+      setIsAuthenticated(!!sessionStorage.getItem("jwt"));
     };
+    
+    window.addEventListener("jwt-update", updateAuthStatus);  // JWT가 변경될 때마다 updateAuthStatus 호출
+    
+    return () => {
+      window.removeEventListener("jwt-update", updateAuthStatus);
+    };
+  }, []);
 
-    return (
-      <div className="app-container">
-        <h1>Wearly</h1>
-        <div className="content-container">
-          <div className="weather-info">
-            <Weather location={location} />
-          </div>
-          <div className="weather-chart">
-            <WeatherChart location={location} />
-          </div>
-        </div>
-        <button className="recommendation-button" onClick={handleButtonClick}>
-          코디 추천받으러 가기
-        </button>
-      </div>
-    );
-  };
+  // 네이버 세션 인증 상태 확인
+  useEffect(() => {
+    axios.get('http://localhost:8081/auth/status', { withCredentials: true })
+      .then(response => {
+        console.log("세션 확인 응답:", response.data);
+        if (response.data && response.data.naverId) { // naverId로 유효성 확인
+          setIsAuthenticated(true);  // 세션 인증 상태 설정
+          setUser(response.data);    // 사용자 정보 설정
+        } else {
+          setIsAuthenticated(false);
+          console.log("로그인되지 않은 상태입니다.");
+        }
+      })
+      .catch(error => {
+        setIsAuthenticated(false);
+        console.error("세션 확인 실패:", error);
+      });
+  }, []);
+  
 
   return (
-    <Router>
-      <Routes>
-        <Route path="/" element={<HomePage />} /> {/* 기본 경로 */}
-        <Route path="/recommendation" element={<RecommendationPage />} /> {/* 추천 페이지 */}
-      </Routes>
-    </Router>
+    <GoogleOAuthProvider clientId="99392649641-0tqkt82asutqmco6eehl39arpc1ef9o2.apps.googleusercontent.com">
+      <Router>
+        <Routes>
+          {!isAuthenticated ? (
+            <Route path="/" element={<Login />} />
+          ) : (
+            <Route path="/" element={<HomePage location={location} user={user} />} />
+          )}
+          <Route path="/recommendation" element={<RecommendationPage location={location} />} />
+          <Route path="/oauth/kakao" element={<KakaoRedirect />} />
+          <Route path="/auth/naver/callback" element={<NaverCallback setIsAuthenticated={setIsAuthenticated} />} />
+          <Route path="/mypage" element={<MyPage />} />
+        </Routes>
+      </Router>
+    </GoogleOAuthProvider>
   );
 }
 
 export default App;
+

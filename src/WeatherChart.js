@@ -27,23 +27,16 @@ function WeatherChart({ location }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const API_KEY = 'HUIlyYzBBtoGziZqn6V1yZYzHeIVPRQ0'; // Tomorrow.io API 키
+  const API_KEY = 'c3e031b3ed33b62d44e256b945b8cae8'; // OpenWeatherMap API 키
 
   useEffect(() => {
     if (location.latitude && location.longitude) {
       axios
-        .get(`https://api.tomorrow.io/v4/timelines?location=${location.latitude},${location.longitude}&fields=temperature&timesteps=1h&apikey=${API_KEY}`)
+        .get(`https://api.openweathermap.org/data/3.0/onecall?lat=${location.latitude}&lon=${location.longitude}&exclude=current,minutely,daily,alerts&units=metric&appid=${API_KEY}`)
         .then((response) => {
           if (response.status === 200) {
-            const timelineData = response.data.data.timelines[0].intervals;
-
-            // 현재 시간부터 24시간 동안의 데이터만 필터링
-            const currentTime = new Date();
-            const next24Hours = timelineData.filter((data) => {
-              const dataTime = new Date(data.startTime);
-              return dataTime >= currentTime && dataTime < new Date(currentTime.getTime() + 24 * 60 * 60 * 1000);
-            });
-
+            const timelineData = response.data.hourly;
+            const next24Hours = timelineData.slice(0, 24); // 24시간 데이터만
             setHourlyData(next24Hours);
           } else {
             setError(`API 요청 실패: 상태 코드 ${response.status}`);
@@ -58,13 +51,12 @@ function WeatherChart({ location }) {
     }
   }, [location]);
 
-  const prepareChartData = () => {
+  const prepareTemperatureChartData = () => {
     const labels = hourlyData.map((data) => {
-      const date = new Date(data.startTime);
+      const date = new Date(data.dt * 1000);
       return `${date.getHours()}:00`;
     });
-
-    const temperatures = hourlyData.map((data) => data.values.temperature);
+    const temperatures = hourlyData.map((data) => data.temp);
 
     return {
       labels,
@@ -80,29 +72,85 @@ function WeatherChart({ location }) {
     };
   };
 
-  const chartOptions = {
+  const preparePrecipitationChartData = () => {
+    const labels = hourlyData.map((data) => {
+      const date = new Date(data.dt * 1000);
+      return `${date.getHours()}:00`;
+    });
+    const precipitationAmount = hourlyData.map((data) => data.rain ? data.rain['1h'] : 0); // 강수량을 mm로 가져옴
+
+    return {
+      labels,
+      datasets: [
+        {
+          label: '시간별 강수량 (mm)',
+          data: precipitationAmount,
+          borderColor: 'rgba(54, 162, 235, 1)',
+          backgroundColor: 'rgba(54, 162, 235, 0.2)',
+          borderWidth: 1,
+        },
+      ],
+    };
+  };
+
+  const temperatureChartOptions = {
     responsive: true,
-    maintainAspectRatio: false, // 부모 div 크기에 맞춤
+    maintainAspectRatio: false,
     scales: {
+      y: {
+        beginAtZero: true,
+        ticks: {
+          callback: function(value) {
+            return Number.isInteger(value) ? value : null; // 소수점 제거
+          },
+        },
+      },
       x: {
         ticks: {
           autoSkip: true,
-          maxTicksLimit: 10, // x축의 너무 많은 라벨 제한
+          maxTicksLimit: 10,
+        },
+      },
+    },
+  };
+
+  const precipitationChartOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    scales: {
+      y: {
+        beginAtZero: true,
+        ticks: {
+          stepSize: 1,
+        },
+      },
+      x: {
+        ticks: {
+          autoSkip: true,
+          maxTicksLimit: 10,
         },
       },
     },
   };
 
   return (
-    <div style={{ width: '100%', height: '250px', position: 'relative' }}> {/* 부모 div는 relative */}
-      <h2>시간별 날씨</h2>
-      <div style={{ position: 'absolute', top: '15px', width: '100%', height: '250px' }}> {/* 차트만 위로 45px 올림 */}
+    <div style={{ width: '100%', position: 'relative' }}>
+      <div style={{ width: '100%', height: '200px', marginBottom: '30px' }}>
         {loading ? (
           <p>Loading...</p>
         ) : error ? (
           <p>{error}</p>
         ) : (
-          <Line data={prepareChartData()} options={chartOptions} />
+          <Line data={prepareTemperatureChartData()} options={temperatureChartOptions} />
+        )}
+      </div>
+      <div style={{ width: '100%', height: '200px' }}>
+        {loading ? (
+          <p>Loading...</p>
+        ) : error ? (
+          <p>{error}</p>
+        ) : (
+          <Line data={preparePrecipitationChartData()} options={precipitationChartOptions} />
         )}
       </div>
     </div>
