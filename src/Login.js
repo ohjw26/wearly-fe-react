@@ -3,8 +3,6 @@ import { GoogleLogin } from '@react-oauth/google';
 import kakaoLoginButtonIcon from './assets/kakao_login_large_narrow.png';
 import naverLoginButton from './assets/naver_login_button.png'; 
 
-
-
 const Login = ({ setUser }) => { 
   //Naver
   const NAVER_CLIENT_ID = "sV4OHlhxdW9yCIWhRVnn"; 
@@ -22,7 +20,7 @@ const Login = ({ setUser }) => {
   const kakaoURL = `https://kauth.kakao.com/oauth/authorize?client_id=${K_REST_API_KEY}&redirect_uri=${K_REDIRECT_URI}&response_type=code`;
 
   const handleKakaoLogin = () => {
-    console.log("Kakao REST API Key:", K_REST_API_KEY); 
+    console.log("Kakao REST API Key:", K_REST_API_KEY);
     window.location.href = kakaoURL;
   };
 
