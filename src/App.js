@@ -12,7 +12,8 @@ import MyPage from './MyPage';
 
 function App() {
   const [location, setLocation] = useState({ latitude: null, longitude: null });
-  const [isAuthenticated, setIsAuthenticated] = useState(!!sessionStorage.getItem("jwt"));
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [loading, setLoading] = useState(true); // 초기 로딩 상태 추가
   const [user, setUser] = useState(null);
 
   // 현재 위치 정보(Geolocation)
@@ -32,52 +33,48 @@ function App() {
     }
   }, []);
 
-  // 카카오 JWT 인증 상태 업데이트
+  // 세션 인증 상태 확인
   useEffect(() => {
-    const updateAuthStatus = () => {
-      setIsAuthenticated(!!sessionStorage.getItem("jwt"));
-    };
-    
-    window.addEventListener("jwt-update", updateAuthStatus);  // JWT가 변경될 때마다 updateAuthStatus 호출
-    
-    return () => {
-      window.removeEventListener("jwt-update", updateAuthStatus);
-    };
-  }, []);
-
-  // 네이버 세션 인증 상태 확인
-  useEffect(() => {
-    axios.get('http://localhost:8081/auth/status', { withCredentials: true })
+    console.log("세션 인증 상태 확인 시작");
+    axios.get('/auth/status', { withCredentials: true })
       .then(response => {
-        console.log("세션 확인 응답:", response.data);
-        if (response.data && response.data.naverId) { // naverId로 유효성 확인
-          setIsAuthenticated(true);  // 세션 인증 상태 설정
-          setUser(response.data);    // 사용자 정보 설정
+        if (response.status === 200) {
+          console.log("인증된 사용자:", response.data);
+          setIsAuthenticated(true); // 인증된 상태로 설정
+          setUser(response.data);
         } else {
+          console.log("로그인되지 않은 상태");
           setIsAuthenticated(false);
-          console.log("로그인되지 않은 상태입니다.");
         }
       })
       .catch(error => {
-        setIsAuthenticated(false);
-        console.error("세션 확인 실패:", error);
+        if (error.response && error.response.status === 401) {
+          console.log("로그인되지 않은 상태 (401 Unauthorized)");
+          setIsAuthenticated(false); // 인증되지 않은 상태로 설정
+        } else {
+          console.error("세션 확인 실패:", error);
+        }
+      })
+      .finally(() => {
+        console.log("세션 확인 완료, 로딩 상태 해제");
+        setLoading(false); // 로딩 상태 해제
       });
   }, []);
   
+  // 인증 확인이 완료될 때까지 로딩 화면 표시
+  if (loading) {
+    return <div>로딩 중...</div>;
+  }
 
   return (
     <GoogleOAuthProvider clientId="99392649641-0tqkt82asutqmco6eehl39arpc1ef9o2.apps.googleusercontent.com">
       <Router>
         <Routes>
-          {!isAuthenticated ? (
-            <Route path="/" element={<Login />} />
-          ) : (
-            <Route path="/" element={<HomePage location={location} user={user} />} />
-          )}
-          <Route path="/recommendation" element={<RecommendationPage location={location} />} />
-          <Route path="/oauth/kakao" element={<KakaoRedirect />} />
+          <Route path="/" element={isAuthenticated ? <HomePage location={location} user={user} /> : <Login />} />
+          <Route path="/recommendation" element={isAuthenticated ? <RecommendationPage location={location} /> : <Login />} />
+          <Route path="/oauth/kakao" element={<KakaoRedirect setUser={setUser} />} />
           <Route path="/auth/naver/callback" element={<NaverCallback setIsAuthenticated={setIsAuthenticated} />} />
-          <Route path="/mypage" element={<MyPage />} />
+          <Route path="/mypage" element={isAuthenticated ? <MyPage /> : <Login />} />
         </Routes>
       </Router>
     </GoogleOAuthProvider>
@@ -85,4 +82,3 @@ function App() {
 }
 
 export default App;
-

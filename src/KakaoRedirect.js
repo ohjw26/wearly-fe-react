@@ -11,13 +11,14 @@ export function KakaoRedirect() {
       if (!code) {
         console.error("Authorization code가 없습니다.");
         setIsLoading(false);
-        navigate("/");
+        navigate("/login");
         return;
       }
 
       try {
-        const response = await fetch(`http://localhost:3000/oauth/kakao?code=${code}`, {  //code값을 백엔드로..
+        const response = await fetch(`http://localhost:8081/auth/kakao/callback?code=${code}`, {  // 백엔드 URL로 코드 전송
           method: "GET",
+          credentials: "include", 
           headers: {
             "Content-Type": "application/x-www-form-urlencoded",
           },
@@ -26,32 +27,26 @@ export function KakaoRedirect() {
         if (!response.ok) {
           console.error(`응답 오류: ${response.status} - ${response.statusText}`);
           setIsLoading(false);
-          navigate("/");
+          navigate("/login"); // 실패 시 로그인 페이지로 리디렉션
           return;
         }
 
         const data = await response.json();
         console.log("Response Data:", data);
 
-        if (data.user_id && data.jwt) {
-          console.log("User ID:", data.user_id);
-          console.log("JWT:", data.jwt);
-
-          sessionStorage.setItem("jwt", data.jwt);
-
-          window.dispatchEvent(new Event("jwt-update"));
-
+        if (data && data.status === "success") { // 인증 성공 여부 확인
+          console.log("로그인 성공");
           setIsLoading(false);
-          navigate("/");
+          window.location.href = "/";
         } else {
-          console.error("user_id나 jwt가 응답에 없습니다:", data);
+          console.error("인증에 실패했습니다:", data);
           setIsLoading(false);
-          navigate("/");
+          navigate("/login"); // 실패 시 로그인 페이지로 리디렉션
         }
       } catch (error) {
         console.error("Fetch 요청 오류:", error);
         setIsLoading(false);
-        navigate("/");
+        navigate("/login"); // 오류 발생 시 로그인 페이지로 리디렉션
       }
     }
 
