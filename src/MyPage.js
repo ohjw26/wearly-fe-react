@@ -12,7 +12,7 @@ function MyPage() {
 
   // 사용자 데이터 가져오기
   useEffect(() => {
-    axios.get('http://localhost:8081/auth/status', { withCredentials: true })
+    axios.get('/auth/status', { withCredentials: true })
       .then(response => {
         setUser(response.data);
       })
@@ -42,7 +42,7 @@ function MyPage() {
 
   // 세션 기반 로그아웃
   const handleLogout = () => {
-    axios.post('http://localhost:8081/auth/logout', {}, { withCredentials: true }) // 세션 무효화 요청
+    axios.post('/auth/logout', {}, { withCredentials: true }) // 세션 무효화 요청
       .then(() => {
         sessionStorage.clear(); // 클라이언트 세션 스토리지 비우기
         alert("로그아웃 되었습니다.");
