@@ -10,6 +10,7 @@ function MyPage() {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
+  // 사용자 데이터 가져오기
   useEffect(() => {
     axios.get('http://localhost:8081/auth/status', { withCredentials: true })
       .then(response => {
@@ -20,6 +21,7 @@ function MyPage() {
       });
   }, []);
 
+  // 사용자 정보 업데이트
   const handleUpdateUser = () => {
     setLoading(true);
     axios.post('/api/user/update', user, { withCredentials: true })
@@ -38,30 +40,19 @@ function MyPage() {
       .finally(() => setLoading(false));
   };
 
+  // 세션 기반 로그아웃
   const handleLogout = () => {
-    const token = sessionStorage.getItem("jwt"); // JWT 토큰 가져오기
-  
-    axios.post(
-      '/auth/logout',
-      {},
-      {
-        withCredentials: true,
-        headers: {
-          Authorization: `Bearer ${token}`, // JWT 토큰을 Authorization 헤더에 추가
-        },
-      }
-    )
+    axios.post('http://localhost:8081/auth/logout', {}, { withCredentials: true }) // 세션 무효화 요청
       .then(() => {
-        sessionStorage.removeItem("jwt"); // JWT 제거
-        alert("로그아웃 되었습니다....");
-        navigate("/"); 
+        sessionStorage.clear(); // 클라이언트 세션 스토리지 비우기
+        alert("로그아웃 되었습니다.");
+        navigate("/"); // 메인 페이지로 이동
       })
       .catch(error => {
         console.error("로그아웃 실패:", error);
         alert("로그아웃에 실패했습니다.");
       });
   };
-  
 
   if (!user) return <p>로딩 중...</p>;
 
