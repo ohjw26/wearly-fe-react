@@ -12,7 +12,7 @@ function MyPage() {
 
   // 사용자 데이터 가져오기
   useEffect(() => {
-    axios.get('/auth/status', { withCredentials: true })
+    axios.get('http://localhost:8081/auth/status', { withCredentials: true })
       .then(response => {
         setUser(response.data);
       })
@@ -42,11 +42,11 @@ function MyPage() {
 
   // 세션 기반 로그아웃
   const handleLogout = () => {
-    axios.post('/auth/logout', {}, { withCredentials: true }) // 세션 무효화 요청
+    axios.post('/auth/logout', {}, { withCredentials: true })
       .then(() => {
-        sessionStorage.clear(); // 클라이언트 세션 스토리지 비우기
+        sessionStorage.clear(); 
         alert("로그아웃 되었습니다.");
-        navigate("/"); // 메인 페이지로 이동
+        navigate("/"); 
       })
       .catch(error => {
         console.error("로그아웃 실패:", error);
@@ -65,8 +65,9 @@ function MyPage() {
         {!editMode ? (
           <>
             <h2>{user.name || '사용자 이름'}</h2>
-            <p>{user.age || '나이 미정'}세 {user.gender || '성별 미정'}</p>
+            <p>{user.age || '--'}세 {user.gender || '성별'}</p>
             <p>{user.height || 0}cm {user.weight || 0}kg</p>
+            <p>선호 스타일: {user.style || ' '}</p>
             <button className="edit-button" onClick={() => setEditMode(true)}>
               회원 정보 수정
             </button>
@@ -78,6 +79,7 @@ function MyPage() {
             <input type="text" value={user.gender || ''} placeholder="성별" onChange={e => setUser({...user, gender: e.target.value})} />
             <input type="number" value={user.height || ''} placeholder="키(cm)" onChange={e => setUser({...user, height: e.target.value})} />
             <input type="number" value={user.weight || ''} placeholder="몸무게(kg)" onChange={e => setUser({...user, weight: e.target.value})} />
+            <input type="text" value={user.style || ''} placeholder="선호 스타일" onChange={e => setUser({...user, style: e.target.value})} />
             <button onClick={handleUpdateUser} disabled={loading}>
               {loading ? "저장 중..." : "저장"}
             </button>
