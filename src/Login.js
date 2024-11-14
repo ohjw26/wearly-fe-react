@@ -46,7 +46,7 @@ const Login = ({ setUser }) => {
           className="kakao-login-image"
         />
 
-        {/* 네이버 로그인 버튼 (이미지 버튼) */}
+        {/* 네이버 로그인 버튼  */}
         <img 
           src={naverLoginButton} 
           alt="네이버 로그인 버튼" 

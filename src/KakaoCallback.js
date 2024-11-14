@@ -15,8 +15,8 @@ const KakaoCallback = ({ setUser }) => {
         .then(response => {
           const data = response.data;
           if (data.success) {
-            setUser(data.user); // 사용자 정보 설정
-            navigate('/'); // 로그인 성공 시 메인 페이지로 이동
+            setUser(data.user); 
+            navigate('/'); 
           } else {
             console.error("로그인 실패:", data);
           }

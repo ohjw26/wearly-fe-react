@@ -77,7 +77,7 @@ function WeatherChart({ location }) {
       const date = new Date(data.dt * 1000);
       return `${date.getHours()}:00`;
     });
-    const precipitationAmount = hourlyData.map((data) => data.rain ? data.rain['1h'] : 0); // 강수량을 mm로 가져옴
+    const precipitationAmount = hourlyData.map((data) => data.rain ? data.rain['1h'] : 0); 
 
     return {
       labels,
