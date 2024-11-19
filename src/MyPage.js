@@ -46,7 +46,7 @@ function MyPage() {
       .then(() => {
         sessionStorage.clear(); 
         alert("로그아웃 되었습니다.");
-        navigate("/"); 
+        navigate("/login");
       })
       .catch(error => {
         console.error("로그아웃 실패:", error);

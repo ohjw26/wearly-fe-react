@@ -1,7 +1,7 @@
 import './App.css';
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes, Navigate } from 'react-router-dom';
 import RecommendationPage from './RecommendationPage';
 import NaverCallback from './NaverCallback';
 import GoogleCallback from './GoogleCallback';
@@ -68,12 +68,13 @@ function App() {
   return (
     <Router>
       <Routes>
-        <Route path="/" element={isAuthenticated ? <HomePage location={location} user={user} /> : <Login />} />
-        <Route path="/recommendation" element={isAuthenticated ? <RecommendationPage location={location} /> : <Login />} />
+        <Route path="/" element={isAuthenticated ? <HomePage location={location} user={user} /> : <Navigate to="/login" />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/recommendation" element={isAuthenticated ? <RecommendationPage location={location} /> : <Navigate to="/login" />} />
         <Route path="/oauth/kakao" element={<KakaoRedirect setUser={setUser} />} />
         <Route path="/auth/naver/callback" element={<NaverCallback setIsAuthenticated={setIsAuthenticated} />} />
-        <Route path="/auth/google/callback" element={<GoogleCallback setUser={setUser} />} /> 
-        <Route path="/mypage" element={isAuthenticated ? <MyPage /> : <Login />} />
+        <Route path="/auth/google/callback" element={<GoogleCallback setUser={setUser} />} />
+        <Route path="/mypage" element={isAuthenticated ? <MyPage /> : <Navigate to="/login" />} />
       </Routes>
     </Router>
   );
