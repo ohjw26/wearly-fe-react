@@ -46,8 +46,8 @@ export default function Weather({ location, onWeatherData, displayWeather = true
           setWeatherData({
             name: weatherData.name, // 위치
             temp: weatherData.main.temp, // 온도
-            tempMax: weatherData.main.temp_max, // 최고 기온
-            tempMin: weatherData.main.temp_min, // 최저 기온
+            tempMax: oneCallData.daily[0].temp.max, // 최고 기온
+            tempMin: oneCallData.daily[0].temp.min,
             description: weatherData.weather[0].description, // 날씨
             humidity: weatherData.main.humidity, // 습도
             windSpeed: weatherData.wind.speed, // 풍속
@@ -62,8 +62,8 @@ export default function Weather({ location, onWeatherData, displayWeather = true
             onWeatherData({
               name: weatherData.name,
               temp: weatherData.main.temp,
-              tempMax: weatherData.main.temp_max,
-              tempMin: weatherData.main.temp_min,
+              tempMax: oneCallData.daily[0].temp.max,
+            tempMin: oneCallData.daily[0].temp.min,
               description: weatherData.weather[0].description,
               humidity: weatherData.main.humidity,
               windSpeed: weatherData.wind.speed,
@@ -115,12 +115,13 @@ export default function Weather({ location, onWeatherData, displayWeather = true
             <div>
               <p>지역: {weatherData.name}</p>
               <p>온도: {weatherData.temp}°C</p>
+              <p>최고/최저 기온: {weatherData.tempMax}°C/{weatherData.tempMin}°C</p>
               <p>날씨: {getCustomWeatherDescription(weatherData.description)}</p>
               <p>습도: {weatherData.humidity}%</p>
               <p>풍속: {weatherData.windSpeed} m/s</p>
               <p>자외선 지수: <span style={{ color: getSeverityColor(uvi, "uv") }}>{uvi}</span></p>
-              <p>미세먼지 농도 (PM10): <span style={{ color: getSeverityColor(airPollutionData?.pm10, "pm10") }}>{airPollutionData ? airPollutionData.pm10 + " µg/m³" : '데이터 없음'}</span></p>
-              <p>초미세먼지 농도 (PM2.5): <span style={{ color: getSeverityColor(airPollutionData?.pm2_5, "pm2_5") }}>{airPollutionData ? airPollutionData.pm2_5 + " µg/m³" : '데이터 없음'}</span></p>
+              <p>미세먼지 농도: <span style={{ color: getSeverityColor(airPollutionData?.pm10, "pm10") }}>{airPollutionData ? airPollutionData.pm10 + " µg/m³" : '데이터 없음'}</span></p>
+              <p>초미세먼지 농도: <span style={{ color: getSeverityColor(airPollutionData?.pm2_5, "pm2_5") }}>{airPollutionData ? airPollutionData.pm2_5 + " µg/m³" : '데이터 없음'}</span></p>
             </div>
           ) : null}
         </>

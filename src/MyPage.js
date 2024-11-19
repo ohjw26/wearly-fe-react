@@ -68,9 +68,14 @@ function MyPage() {
             <p>{user.age || '--'}세 {user.gender || '성별'}</p>
             <p>{user.height || 0}cm {user.weight || 0}kg</p>
             <p>선호 스타일: {user.style || ' '}</p>
-            <button className="edit-button" onClick={() => setEditMode(true)}>
-              회원 정보 수정
-            </button>
+            <div className="button-row">
+              <button className="edit-button" onClick={() => setEditMode(true)}>
+                회원 정보 수정
+              </button>
+              <button className="view-recommendations-button" onClick={() => navigate('/recommendations')}>
+                코디 추천 기록
+              </button>
+            </div>
           </>
         ) : (
           <div className="edit-form">
@@ -89,6 +94,9 @@ function MyPage() {
       </div>
       <button className="logout-button" onClick={handleLogout}>
         로그아웃
+      </button>
+      <button className="back-button" onClick={() => navigate(-1)}>
+        뒤로가기
       </button>
     </div>
   );

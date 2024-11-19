@@ -4,7 +4,7 @@ import axios from 'axios';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import RecommendationPage from './RecommendationPage';
 import NaverCallback from './NaverCallback';
-import { GoogleOAuthProvider } from '@react-oauth/google';
+import GoogleCallback from './GoogleCallback';
 import Login from './Login';
 import KakaoRedirect from './KakaoRedirect';
 import HomePage from './HomePage';
@@ -66,17 +66,16 @@ function App() {
   }
 
   return (
-    <GoogleOAuthProvider clientId="99392649641-0tqkt82asutqmco6eehl39arpc1ef9o2.apps.googleusercontent.com">
-      <Router>
-        <Routes>
-          <Route path="/" element={isAuthenticated ? <HomePage location={location} user={user} /> : <Login />} />
-          <Route path="/recommendation" element={isAuthenticated ? <RecommendationPage location={location} /> : <Login />} />
-          <Route path="/oauth/kakao" element={<KakaoRedirect setUser={setUser} />} />
-          <Route path="/auth/naver/callback" element={<NaverCallback setIsAuthenticated={setIsAuthenticated} />} />
-          <Route path="/mypage" element={isAuthenticated ? <MyPage /> : <Login />} />
-        </Routes>
-      </Router>
-    </GoogleOAuthProvider>
+    <Router>
+      <Routes>
+        <Route path="/" element={isAuthenticated ? <HomePage location={location} user={user} /> : <Login />} />
+        <Route path="/recommendation" element={isAuthenticated ? <RecommendationPage location={location} /> : <Login />} />
+        <Route path="/oauth/kakao" element={<KakaoRedirect setUser={setUser} />} />
+        <Route path="/auth/naver/callback" element={<NaverCallback setIsAuthenticated={setIsAuthenticated} />} />
+        <Route path="/auth/google/callback" element={<GoogleCallback setUser={setUser} />} /> 
+        <Route path="/mypage" element={isAuthenticated ? <MyPage /> : <Login />} />
+      </Routes>
+    </Router>
   );
 }
 

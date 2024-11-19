@@ -16,6 +16,7 @@
     "react-naver-login": "^0.1.4",
     "react-router-dom": "^6.27.0",
     "react-scripts": "5.0.1",
+    "unsplash-js": "^7.0.19",
     "web-vitals": "^2.1.4"
   },
   "scripts": {

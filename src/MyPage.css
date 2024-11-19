@@ -38,14 +38,31 @@ h2 {
   color: #333;
 }
 
-.edit-button {
+.button-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
   margin-top: 15px;
+}
+
+
+.edit-button, .view-recommendations-button {
+  padding: 10px 25px;
+  height: 40px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.edit-button {
   padding: 10px 20px;
   border: none;
   border-radius: 5px;
   background-color: #b7e778;
   cursor: pointer;
 }
+
 
 .edit-button:hover {
   background-color: #a1d66e;
@@ -73,6 +90,15 @@ h2 {
   background-color: #a1d66e;
 }
 
+/* 코디 추천 기록 버튼 */
+.view-recommendations-button {
+  background-color: #b7e778;
+}
+
+.view-recommendations-button:hover {
+  background-color: #a1d66e;
+}
+
 /* 로그아웃 버튼 */
 .logout-button {
   background-color: #b0b0b0;
@@ -85,5 +111,21 @@ h2 {
 }
 
 .logout-button:hover {
+  background-color: #8c8c8c;
+}
+
+/* 뒤로가기 버튼 */
+.back-button {
+  background-color: #b0b0b0;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  padding: 10px 20px;
+  margin-top: 5px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.back-button:hover {
   background-color: #8c8c8c;
 }
