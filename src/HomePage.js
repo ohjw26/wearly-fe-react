@@ -7,7 +7,7 @@ function HomePage({ location }) {
   const navigate = useNavigate();
 
   const handleRecommendationClick = () => {
-    navigate('/recommendation');
+    navigate('/inputpage');
   };
 
   const handleMyPageClick = () => {

@@ -25,63 +25,63 @@ export default function Weather({ location, onWeatherData, displayWeather = true
 
   useEffect(() => {
     if (location.latitude && location.longitude) {
-      setLoading(true); 
-  
+      setLoading(true);
+
       const weatherUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${location.latitude}&lon=${location.longitude}&appid=${API_KEY}&units=metric`;
       const oneCallUrl = `https://api.openweathermap.org/data/3.0/onecall?lat=${location.latitude}&lon=${location.longitude}&exclude=minutely,hourly,alerts&appid=${API_KEY}&units=metric`;
       const airPollutionUrl = `https://api.openweathermap.org/data/2.5/air_pollution?lat=${location.latitude}&lon=${location.longitude}&appid=${API_KEY}`;
-  
-      // 병렬
+
       Promise.all([
         axios.get(weatherUrl),
         axios.get(oneCallUrl),
-        axios.get(airPollutionUrl)
+        axios.get(airPollutionUrl),
       ])
         .then(([weatherResponse, oneCallResponse, airPollutionResponse]) => {
           const weatherData = weatherResponse.data;
           const oneCallData = oneCallResponse.data;
           const airPollutionData = airPollutionResponse.data.list[0].components;
-  
-          // weatherData
+
           setWeatherData({
-            name: weatherData.name, // 위치
-            temp: weatherData.main.temp, // 온도
-            tempMax: oneCallData.daily[0].temp.max, // 최고 기온
+            name: weatherData.name,
+            temp: weatherData.main.temp,
+            tempMax: oneCallData.daily[0].temp.max,
             tempMin: oneCallData.daily[0].temp.min,
-            description: weatherData.weather[0].description, // 날씨
-            humidity: weatherData.main.humidity, // 습도
-            windSpeed: weatherData.wind.speed, // 풍속
+            description: weatherData.weather[0].description,
+            icon: weatherData.weather[0].icon,
+            humidity: weatherData.main.humidity,
+            windSpeed: weatherData.wind.speed,
+            rain: weatherData.rain ? weatherData.rain["1h"] || 0 : 0, 
+            snow: weatherData.snow ? weatherData.snow["1h"] || 0 : 0,
           });
-  
-          // UVI(자외선 지수)와 미세먼지
+
           setUvi(oneCallData.current.uvi);
           setAirPollutionData(airPollutionData);
-  
-          // 부모 컴포넌트에 데이터 전달
+
           if (onWeatherData) {
             onWeatherData({
               name: weatherData.name,
               temp: weatherData.main.temp,
               tempMax: oneCallData.daily[0].temp.max,
-            tempMin: oneCallData.daily[0].temp.min,
+              tempMin: oneCallData.daily[0].temp.min,
               description: weatherData.weather[0].description,
+              icon: weatherData.weather[0].icon,
               humidity: weatherData.main.humidity,
               windSpeed: weatherData.wind.speed,
               uvi: oneCallData.current.uvi,
-              airPollution: airPollutionData
+              airPollution: airPollutionData,
+              rain: weatherData.rain ? weatherData.rain["1h"] || 0 : 0,
+              snow: weatherData.snow ? weatherData.snow["1h"] || 0 : 0,
             });
           }
-  
+
           setLoading(false);
         })
-        .catch((error) => {
+        .catch(() => {
           setError('날씨 정보를 가져오는 데 실패했습니다.');
           setLoading(false);
         });
     }
   }, [location]);
-  
-
 
   const getCustomWeatherDescription = (description) => {
     const lowerCaseDescription = description.toLowerCase();
@@ -103,29 +103,33 @@ export default function Weather({ location, onWeatherData, displayWeather = true
   };
 
   return (
-    <div>
-      {displayWeather && (
-        <>
-          <h2>현재 위치의 날씨</h2>
-          {loading ? (
-            <p>Loading...</p>
-          ) : error ? (
-            <p>{error}</p>
-          ) : weatherData ? (
-            <div>
-              <p>지역: {weatherData.name}</p>
-              <p>온도: {weatherData.temp}°C</p>
-              <p>최고/최저 기온: {weatherData.tempMax}°C/{weatherData.tempMin}°C</p>
-              <p>날씨: {getCustomWeatherDescription(weatherData.description)}</p>
-              <p>습도: {weatherData.humidity}%</p>
-              <p>풍속: {weatherData.windSpeed} m/s</p>
-              <p>자외선 지수: <span style={{ color: getSeverityColor(uvi, "uv") }}>{uvi}</span></p>
-              <p>미세먼지 농도: <span style={{ color: getSeverityColor(airPollutionData?.pm10, "pm10") }}>{airPollutionData ? airPollutionData.pm10 + " µg/m³" : '데이터 없음'}</span></p>
-              <p>초미세먼지 농도: <span style={{ color: getSeverityColor(airPollutionData?.pm2_5, "pm2_5") }}>{airPollutionData ? airPollutionData.pm2_5 + " µg/m³" : '데이터 없음'}</span></p>
-            </div>
-          ) : null}
-        </>
-      )}
+    <div style={{ textAlign: 'center', padding: '20px', fontFamily: 'Arial, sans-serif' }}>
+      {loading ? (
+        <p>로딩 중...</p>
+      ) : error ? (
+        <p>{error}</p>
+      ) : weatherData ? (
+        <div>
+          {/* 현재 위치와 날짜/시간 */}
+          <h1 style={{ margin: '10px 0' }}>{weatherData.name}</h1>
+          <p style={{ margin: '5px 0', fontSize: '18px' }}>{new Date().toLocaleString()}</p>
+
+          {/* 날씨 아이콘 */}
+          <img
+            src={`http://openweathermap.org/img/wn/${weatherData.icon}@2x.png`}
+            alt={weatherData.description}
+            style={{ width: '100px', height: '100px', margin: '10px 0' }}
+          />
+
+          {/* 날씨 정보 */}
+          <h2 style={{ margin: '5px 0'}}>{weatherData.temp.toFixed(1)}°C</h2>
+          <p style={{ margin: '10px 0', fontSize: '16px' }}>습도: {weatherData.humidity}%</p>
+          <p style={{ margin: '10px 0', fontSize: '16px' }}>풍속: {weatherData.windSpeed} m/s</p>
+          <p>자외선: <span style={{ margin: '10px 0', fontSize: '16px', color: getSeverityColor(uvi, "uv") }}>{uvi}</span></p>
+          <p>미세먼지: <span style={{ color: getSeverityColor(airPollutionData?.pm10, "pm10") }}>{airPollutionData ? airPollutionData.pm10 + " µg/m³" : '데이터 없음'}</span></p>
+          <p>초미세먼지: <span style={{ color: getSeverityColor(airPollutionData?.pm2_5, "pm2_5") }}>{airPollutionData ? airPollutionData.pm2_5 + " µg/m³" : '데이터 없음'}</span></p>
+        </div>
+      ) : null}
     </div>
   );
 }

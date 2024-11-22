@@ -1,3 +1,99 @@
+/* Body 스타일 */
+body {
+  background-color: #e0f7f5; /* 페이지 배경색 */
+  margin: 0;
+  font-family: Arial, sans-serif;
+}
+
+/* 전체 레이아웃 컨테이너 */
+.recommendation-page {
+  display: flex;
+  justify-content: flex-start; /* 왼쪽에서부터 정렬 */
+  align-items: flex-start; /* 상단 정렬 */
+  padding: 20px;
+  gap: 20px; /* 섹션 간격 */
+}
+
+/* 날짜와 위치 입력 섹션 (왼쪽) */
+.input-container {
+  width: 300px; /* 고정된 너비 */
+  padding: 20px;
+  border-radius: 10px;
+  background-color: white;
+  box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* 입력 필드 스타일 */
+.input-group {
+  margin-bottom: 15px;
+  width: 100%;
+}
+
+.input-group label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: bold;
+}
+
+.input-group input {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+/* 버튼 스타일 */
+.btn {
+  padding: 10px 20px;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  font-size: 16px;
+  cursor: pointer;
+  width: 100%;
+}
+
+.btn:hover {
+  background-color: #0056b3;
+}
+
+/* 날씨 정보 섹션 (오른쪽) */
+.recommendation-weather-info {
+  flex: 1; 
+  padding: 20px;
+  max-width: 600px;
+  background-color: white;
+  border-radius: 10px;
+  box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+  margin-top: 10px;
+}
+
+.recommendation-weather-title {
+  font-size: 20px;
+  font-weight: bold;
+  margin-bottom: 15px;
+}
+
+.recommendation-weather-row {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.recommendation-weather-left,
+.recommendation-weather-right {
+  flex: 1;
+}
+
+.recommendation-weather-left p,
+.recommendation-weather-right p {
+  margin: 4px 0;
+  text-align: left;
+}
+
+/* 로딩 스피너 */
 .spinner {
   border: 4px solid rgba(0, 0, 0, 0.1);
   width: 36px;
@@ -12,27 +108,4 @@
   to {
     transform: rotate(360deg);
   }
-}
-
-.weather-info {
-  display: flex;
-  flex-direction: column;
-  padding: 10px;
-  margin: 20px auto 0; 
-  max-width: 600px;
-}
-
-.weather-row {
-  display: flex;
-  justify-content: space-between;
-  width: 100%;
-}
-
-.weather-left, .weather-right {
-  flex: 1;
-}
-
-.weather-left p, .weather-right p {
-  margin: 4px 0;
-  text-align: left;
 }

@@ -9,6 +9,8 @@ import Login from './Login';
 import KakaoRedirect from './KakaoRedirect';
 import HomePage from './HomePage';
 import MyPage from './MyPage';
+import RecommendationRecord from './RecommendationRecord';
+import InputPage from './InputPage';
 
 function App() {
   const [location, setLocation] = useState({ latitude: null, longitude: null });
@@ -75,6 +77,8 @@ function App() {
         <Route path="/auth/naver/callback" element={<NaverCallback setIsAuthenticated={setIsAuthenticated} />} />
         <Route path="/auth/google/callback" element={<GoogleCallback setUser={setUser} />} />
         <Route path="/mypage" element={isAuthenticated ? <MyPage /> : <Navigate to="/login" />} />
+        <Route path="/inputpage" element={<InputPage />} />
+        <Route path="/recommendations" element={<RecommendationRecord />} />
       </Routes>
     </Router>
   );

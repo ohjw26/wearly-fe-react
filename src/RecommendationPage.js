@@ -1,12 +1,16 @@
-import React, { useState, useEffect } from 'react';
-import axios from 'axios';
-import Weather from './Weather';
-import './RecommendationPage.css';
+import React, { useState, useEffect } from "react";
+import axios from "axios";
+import { useLocation } from "react-router-dom";
+import Weather from "./Weather";
+import "./RecommendationPage.css";
 
 function RecommendationPage({ location }) {
-  const [weatherData, setWeatherData] = useState(null); 
-  const [response, setResponse] = useState(''); 
-  const [prompt, setPrompt] = useState(''); 
+  const { state } = useLocation(); // InputPage에서 전달된 state 받기
+  const [customDate, setCustomDate] = useState(state?.customDate || "");
+  const [customLocation, setCustomLocation] = useState(state?.customLocation || "");
+  const [weatherData, setWeatherData] = useState(null);
+  const [response, setResponse] = useState("");
+  const [prompt, setPrompt] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [user, setUser] = useState(null);
@@ -14,26 +18,45 @@ function RecommendationPage({ location }) {
 
   // 사용자 데이터 가져오기
   useEffect(() => {
-    axios.get('/auth/status', { withCredentials: true })
-      .then(response => {
+    axios
+      .get("/auth/status", { withCredentials: true })
+      .then((response) => {
         setUser(response.data);
       })
-      .catch(error => {
+      .catch((error) => {
         console.error("사용자 데이터 가져오기 실패:", error);
       });
   }, []);
+
+  useEffect(() => {
+    if (customLocation) {
+      const fetchWeatherData = async () => {
+        try {
+          const response = await axios.get("/weather", {
+            params: { location: customLocation, date: customDate },
+          });
+          setWeatherData(response.data);
+        } catch (error) {
+          console.error("날씨 데이터 가져오기 실패:", error);
+          setError("날씨 데이터를 가져올 수 없습니다.");
+        }
+      };
+      fetchWeatherData();
+    }
+  }, [customLocation, customDate]);
+
 
   // 날씨 데이터를 받아와서 OpenAI API에 요청
   useEffect(() => {
     if (weatherData && user) {
       console.log(weatherData);
-      
+
       const generatedPrompt = `지금부터 당신은 최신 패션 트렌드에 대해서 식견이 넓은 패션 전문가입니다. \n
                                 나는 키가 ${user.height} 이고, 몸무게가 ${user.weight}인 ${user.age}세 ${user.gender}이고 좋아하는 패션 스타일은 ${user.style} 입니다. \n
                                 그리고 오늘의 날씨는 ${weatherData.description}이고 온도는 ${weatherData.temp}°C, 최고 기온은 ${weatherData.tempMax}°C, 최저 기온은 ${weatherData.tempMin}°C입니다. \n
                                 습도는 ${weatherData.humidity}%이고 풍속은 ${weatherData.windSpeed}m/s, 자외선 지수는 ${weatherData.uvi}, 미세먼지 농도는 ${weatherData.airPollution.pm10}µg/m³, 초미세먼지 농도는 ${weatherData.airPollution.pm2_5}µg/m³입니다.\n
+                                강수량은 ${weatherData.rain}mm, 강설량은 ${weatherData.snow}mm입니다.\n
                                 알려준 나의 정보와 날씨 정보를 바탕으로 날씨에 맞는 옷차림을 마련하려고 합니다.\n
-                                나는 주어진 날씨에 어떤 옷을 입어야할 지 모르겠습니다.\n
                                 나에게 이 날씨에 알맞는 코디를 추천해주세요.\n
                                 추천은 아우터, 상의, 하의, 패션잡화, 아이템, 추천 이유와 해당 아이템에 대한 설명 별로 카테고리를 나누어서 다음과 같이 json 형식으로 추천해주세요. \n
                                 {\n
@@ -53,46 +76,40 @@ function RecommendationPage({ location }) {
                                 추천을 해줄 때의 어조는 경쾌하고 친절하게 하지만 예의바른 어조로 추천해줬으면 좋겠습니다.`;
       setPrompt(generatedPrompt);
 
-      setLoading(true); 
+      setLoading(true);
       setError(null);
 
       // Spring 서버로 요청을 보냄
       axios
-        .get('/ask', {
-          params: { prompt: generatedPrompt } // 프롬프트
+        .get("/ask", {
+          params: { prompt: generatedPrompt }, // 프롬프트
         })
         .then((response) => {
-          console.log('서버로부터 받은 응답:', response.data); 
+          console.log("서버로부터 받은 응답:", response.data);
 
-          // content에서 JSON 데이터를 추출
           const content = response.data.choices[0].message.content;
           try {
-            const recommendations = JSON.parse(content); // JSON 형식으로 변환
-            console.log('추천 데이터:', recommendations); // 파싱된 추천 데이터 확인
+            const recommendations = JSON.parse(content);
+            console.log("추천 데이터:", recommendations); 
             fetchImagesForRecommendations(recommendations);
           } catch (error) {
-            console.error('추천 데이터 파싱 오류:', error);
+            console.error("추천 데이터 파싱 오류:", error);
           }
-          setResponse(response.data); 
-          setLoading(false); 
+          setResponse(response.data);
+          setLoading(false);
         })
         .catch((error) => {
-          setError('OpenAI API 요청 실패: ' + error.message);
-          setLoading(false); 
+          setError("OpenAI API 요청 실패: " + error.message);
+          setLoading(false);
         });
     }
-  }, [weatherData, user]); 
+  }, [weatherData, user]);
 
-   // ***추가된 함수: 추천 항목별 이미지 검색 함수***
-   const fetchImagesForRecommendations = async (recommendations) => {
+  // ***추가된 함수: 추천 항목별 이미지 검색 함수***
+  const fetchImagesForRecommendations = async (recommendations) => {
     const newImages = {};
 
-    // ***추가된 함수: 각 카테고리의 이미지를 Spring Boot 서버에서 가져오는 함수***
     const fetchImage = async (category, keyword) => {
-
-      console.log("요청 URL: ", `http://localhost:8081/images`);
-      console.log("요청 키워드: ", keyword); // 키워드 확인용
-      
       if (!keyword) {
         console.error(`${category}에 대한 키워드가 없습니다.`);
         return;
@@ -100,9 +117,8 @@ function RecommendationPage({ location }) {
       try {
         const res = await axios.get(`/images`, {
           params: { keyword },
-          withCredentials: true
+          withCredentials: true,
         });
-        console.log("이미지 응답 데이터: ", res.data); // 응답 데이터 확인
         newImages[category] = res.data[0]; // 첫 번째 이미지 URL만 저장
       } catch (error) {
         console.error(`${category} 이미지 가져오기 실패:`, error);
@@ -110,11 +126,11 @@ function RecommendationPage({ location }) {
     };
 
     await Promise.all([
-      fetchImage('아우터', recommendations.아우터),
-      fetchImage('상의', recommendations.상의),
-      fetchImage('하의', recommendations.하의),
-      fetchImage('패션잡화', recommendations.패션잡화),
-      fetchImage('아이템', recommendations.아이템),
+      fetchImage("아우터", recommendations.아우터),
+      fetchImage("상의", recommendations.상의),
+      fetchImage("하의", recommendations.하의),
+      fetchImage("패션잡화", recommendations.패션잡화),
+      fetchImage("아이템", recommendations.아이템),
     ]);
 
     setImages(newImages);
@@ -122,71 +138,84 @@ function RecommendationPage({ location }) {
 
   return (
     <div>
-  
       {/* 날씨 정보 표시 */}
-      {weatherData && (
-        <div className="weather-info">
-        <h3>현재 날씨 정보</h3>
-        <div className="weather-row">
-          <div className="weather-left">
-            <p>지역: {weatherData.name}</p>
-            <p>날씨: {weatherData.description}</p>
-            <p>현재 온도: {weatherData.temp}°C</p>
-            <p>최고 기온: {weatherData.tempMax}°C</p>
-            <p>최저 기온: {weatherData.tempMin}°C</p>
-          </div>
-          <div className="weather-right">
-            <p>습도: {weatherData.humidity}%</p>
-            <p>풍속: {weatherData.windSpeed} m/s</p>
-            <p>자외선 지수: {weatherData.uvi}</p>
-            <p>미세먼지: {weatherData.airPollution.pm10} µg/m³</p>
-            <p>초미세먼지: {weatherData.airPollution.pm2_5} µg/m³</p>
+      {weatherData ? (
+        <div className="recommendation-weather-info">
+          <h3 className="recommendation-weather-title">
+            {customDate || new Date().toLocaleDateString()} {weatherData.name}의 날씨
+          </h3>
+          <div className="recommendation-weather-row">
+            
+            <div className="recommendation-weather-left">
+              <p><strong>지역:</strong> {weatherData.name}</p>
+              <p><strong>날씨:</strong> {weatherData.description}</p>
+              <p><strong>현재 온도:</strong> {weatherData.temp}°C</p>
+              <p><strong>최고 기온:</strong> {weatherData.tempMax}°C</p>
+              <p><strong>최저 기온:</strong> {weatherData.tempMin}°C</p>
+            </div>
+            
+            <div className="recommendation-weather-right">
+              <p><strong>습도:</strong> {weatherData.humidity}%</p>
+              <p><strong>풍속:</strong> {weatherData.windSpeed} m/s</p>
+              <p><strong>자외선 지수:</strong> {weatherData.uvi}</p>
+              <p><strong>미세먼지:</strong> {weatherData.airPollution.pm10} µg/m³</p>
+              <p><strong>초미세먼지:</strong> {weatherData.airPollution.pm2_5} µg/m³</p>
+            </div>
           </div>
         </div>
-      </div>
-      )}
-
-      {location.latitude && location.longitude ? (
-        <Weather location={location} onWeatherData={setWeatherData} displayWeather={false} />
       ) : (
-        <p>위치 정보를 가져오는 중...</p>
+        location.latitude && location.longitude ? (
+          <Weather
+            location={location}
+            onWeatherData={setWeatherData}
+            displayWeather={false}
+          />
+        ) : (
+          <p>위치 정보를 가져오는 중...</p>
+        )
       )}
 
       {prompt && (
         <div>
           <h3>OpenAI에 전송된 프롬프트:</h3>
-          <p>{prompt}</p> 
+          <p>{prompt}</p>
         </div>
       )}
 
       {/* 로딩중 표시 */}
-      {loading ? (  
-        <div className="spinner"></div> 
+      {loading ? (
+        <div className="spinner"></div>
       ) : error ? (
         <p>{error}</p>
       ) : (
-        response && response.choices && response.choices.length > 0 && (
+        response &&
+        response.choices &&
+        response.choices.length > 0 && (
           <div>
             <h3>OpenAI 응답:</h3>
-            <p>{response.choices[0]?.message?.content || '추천된 텍스트가 없습니다.'}</p>
+            <p>{response.choices[0]?.message?.content || "추천된 텍스트가 없습니다."}</p>
           </div>
         )
       )}
 
       {/* 코디 추천 이미지 표시 */}
-    <div className="recommendation-images">
-      <h3>추천된 코디 이미지</h3>
-      {Object.entries(images).map(([category, url]) => (
-        <div key={category}>
-          <h4>{category}</h4>
-          {url ? (
-            <img src={url} alt={`${category} 이미지`} style={{ width: '150px', height: '150px' }} />
-          ) : (
-            <p>이미지를 가져오지 못했습니다.</p>
-          )}
-        </div>
-      ))}
-    </div>
+      <div className="recommendation-images">
+        <h3>추천된 코디 이미지</h3>
+        {Object.entries(images).map(([category, url]) => (
+          <div key={category}>
+            <h4>{category}</h4>
+            {url ? (
+              <img
+                src={url}
+                alt={`${category} 이미지`}
+                style={{ width: "150px", height: "150px" }}
+              />
+            ) : (
+              <p>이미지를 가져오지 못했습니다.</p>
+            )}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

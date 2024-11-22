@@ -1,9 +1,8 @@
 import React from "react";
-import { GoogleLogin } from "@react-oauth/google";
 import axios from "axios";
 import kakaoLoginButtonIcon from "./assets/kakao_login_large_narrow.png";
 import naverLoginButton from "./assets/naver_login_button.png";
-import googleLoginButton from "./assets/web_light_sq_SI@1x.png";
+import googleLoginButton from "./assets/Google_login_button.png";
 
 const Login = ({ setUser }) => {
   // naver
@@ -37,35 +36,40 @@ const Login = ({ setUser }) => {
 
   return (
     <div className="login-container">
-      <h2>소셜 로그인</h2>
-      <p>소셜 계정으로 간편하게 로그인하세요.</p>
-
-      <div className="social-login-section">
-        {/* 구글 로그인 버튼 */}
+      <div className="login-card">
+        <div className="logo-container">
+        <h1 className="wearly-logo">Wearly</h1>
+        </div>
+        <div className="card-header">
+        <h2 className = "card-title">소셜 로그인</h2>
+        <p className = "card-description">소셜 계정으로 간편하게 로그인하세요.</p>
+      </div>
+      <div className="card-content">
         <img
           src={googleLoginButton}
-          alt="구글 로그인 버튼"
+          alt="Sign in with Google"
           onClick={handleGoogleLogin}
-          className="google-login-image"
+          className="login-button"
         />
 
         {/* 카카오 로그인 버튼 */}
         <img
           src={kakaoLoginButtonIcon}
-          alt="카카오 로그인 버튼"
+          alt="카카오 로그인"
           onClick={handleKakaoLogin}
-          className="kakao-login-image"
+          className="login-button"
         />
 
         {/* 네이버 로그인 버튼 */}
         <img
           src={naverLoginButton}
-          alt="네이버 로그인 버튼"
+          alt="네이버 로그인"
           onClick={handleNaverLogin}
-          className="naver-login-image"
+          className="login-button"
         />
       </div>
     </div>
+  </div>
   );
 };
 
