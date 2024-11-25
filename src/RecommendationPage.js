@@ -5,9 +5,10 @@ import Weather from "./Weather";
 import "./RecommendationPage.css";
 
 function RecommendationPage({ location }) {
-  const { state } = useLocation(); // InputPage에서 전달된 state 받기
+  const { state } = useLocation();
   const [customDate, setCustomDate] = useState(state?.customDate || "");
   const [customLocation, setCustomLocation] = useState(state?.customLocation || "");
+  const [addressName, setAddressName] = useState(state?.addressName || "");
   const [weatherData, setWeatherData] = useState(null);
   const [response, setResponse] = useState("");
   const [prompt, setPrompt] = useState("");
@@ -28,23 +29,66 @@ function RecommendationPage({ location }) {
       });
   }, []);
 
+  //위치 확인
   useEffect(() => {
-    if (customLocation) {
+    console.log("Received customLocation:", customLocation); 
+  }, [customLocation]);
+
+  //
+  useEffect(() => {
+    if (customLocation.latitude && customLocation.longitude) {
       const fetchWeatherData = async () => {
         try {
-          const response = await axios.get("/weather", {
-            params: { location: customLocation, date: customDate },
-          });
-          setWeatherData(response.data);
+          const API_KEY = "c3e031b3ed33b62d44e256b945b8cae8";
+          const oneCallUrl = `https://api.openweathermap.org/data/3.0/onecall?lat=${customLocation.latitude}&lon=${customLocation.longitude}&exclude=minutely,hourly,alerts&appid=${API_KEY}&units=metric`;
+          const airPollutionUrl = `https://api.openweathermap.org/data/2.5/air_pollution?lat=${customLocation.latitude}&lon=${customLocation.longitude}&appid=${API_KEY}`;
+
+          const [oneCallResponse, airPollutionResponse] = await Promise.all([
+            axios.get(oneCallUrl),
+            axios.get(airPollutionUrl),
+          ]);
+  
+          const oneCall = oneCallResponse.data;
+          const airPollution = airPollutionResponse.data.list[0].components;
+  
+          const selectedDate = new Date(customDate).setHours(0, 0, 0, 0); // Local Date
+          const matchingWeather = oneCall.daily.find((day) => {
+          const forecastDate = new Date(day.dt * 1000).setHours(0, 0, 0, 0); // Convert UTC to Local Date
+          return forecastDate === selectedDate;
+        });
+
+  
+          if (matchingWeather) {
+            setWeatherData({
+              description: matchingWeather.weather[0].description,
+              temp: matchingWeather.temp.day,
+              tempMax: matchingWeather.temp.max,
+              tempMin: matchingWeather.temp.min,
+              humidity: matchingWeather.humidity,
+              windSpeed: matchingWeather.wind_speed,
+              rain: matchingWeather.rain || 0,
+              snow: matchingWeather.snow || 0,
+              uvi: matchingWeather.uvi || "데이터 없음",
+              airPollution: {
+                pm10: airPollution.pm10 || "데이터 없음",
+                pm2_5: airPollution.pm2_5 || "데이터 없음",
+              },
+            });
+          } else {
+            setError("입력한 날짜에 대한 날씨 데이터를 찾을 수 없습니다.");
+          }
+  
+          setLoading(false);
         } catch (error) {
           console.error("날씨 데이터 가져오기 실패:", error);
-          setError("날씨 데이터를 가져올 수 없습니다.");
+          setError("날씨 데이터를 가져오는 데 실패했습니다.");
+          setLoading(false);
         }
       };
+  
       fetchWeatherData();
     }
   }, [customLocation, customDate]);
-
 
   // 날씨 데이터를 받아와서 OpenAI API에 요청
   useEffect(() => {
@@ -82,7 +126,7 @@ function RecommendationPage({ location }) {
       // Spring 서버로 요청을 보냄
       axios
         .get("/ask", {
-          params: { prompt: generatedPrompt }, // 프롬프트
+          params: { prompt: generatedPrompt },
         })
         .then((response) => {
           console.log("서버로부터 받은 응답:", response.data);
@@ -105,7 +149,6 @@ function RecommendationPage({ location }) {
     }
   }, [weatherData, user]);
 
-  // ***추가된 함수: 추천 항목별 이미지 검색 함수***
   const fetchImagesForRecommendations = async (recommendations) => {
     const newImages = {};
 
@@ -119,7 +162,7 @@ function RecommendationPage({ location }) {
           params: { keyword },
           withCredentials: true,
         });
-        newImages[category] = res.data[0]; // 첫 번째 이미지 URL만 저장
+        newImages[category] = res.data[0];
       } catch (error) {
         console.error(`${category} 이미지 가져오기 실패:`, error);
       }
@@ -142,12 +185,12 @@ function RecommendationPage({ location }) {
       {weatherData ? (
         <div className="recommendation-weather-info">
           <h3 className="recommendation-weather-title">
-            {customDate || new Date().toLocaleDateString()} {weatherData.name}의 날씨
+            {customDate || new Date().toLocaleDateString()} {addressName || weatherData.name}의 날씨
           </h3>
           <div className="recommendation-weather-row">
             
             <div className="recommendation-weather-left">
-              <p><strong>지역:</strong> {weatherData.name}</p>
+            <p><strong>지역:</strong> {addressName || weatherData.name}</p>
               <p><strong>날씨:</strong> {weatherData.description}</p>
               <p><strong>현재 온도:</strong> {weatherData.temp}°C</p>
               <p><strong>최고 기온:</strong> {weatherData.tempMax}°C</p>
