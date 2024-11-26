@@ -27,7 +27,7 @@ function WeatherChart({ location }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const API_KEY = 'c3e031b3ed33b62d44e256b945b8cae8'; // OpenWeatherMap API 키
+  const API_KEY = 'c3e031b3ed33b62d44e256b945b8cae8'; 
 
   useEffect(() => {
     if (location.latitude && location.longitude) {
@@ -77,8 +77,10 @@ function WeatherChart({ location }) {
       const date = new Date(data.dt * 1000);
       return `${date.getHours()}:00`;
     });
-    const precipitationAmount = hourlyData.map((data) => data.rain ? data.rain['1h'] : 0); 
-
+  
+    const precipitationAmount = hourlyData.map((data) => data.rain ? data.rain['1h'] : 0);
+    const snowfallAmount = hourlyData.map((data) => data.snow ? data.snow['1h'] : 0);
+  
     return {
       labels,
       datasets: [
@@ -89,9 +91,17 @@ function WeatherChart({ location }) {
           backgroundColor: 'rgba(54, 162, 235, 0.2)',
           borderWidth: 1,
         },
+        {
+          label: '시간별 강설량 (mm)',
+          data: snowfallAmount,
+          borderColor: 'rgba(255, 99, 132, 1)',
+          backgroundColor: 'rgba(255, 99, 132, 0.2)',
+          borderWidth: 1,
+        },
       ],
     };
   };
+  
 
   const temperatureChartOptions = {
     responsive: true,
@@ -101,7 +111,7 @@ function WeatherChart({ location }) {
         beginAtZero: true,
         ticks: {
           callback: function(value) {
-            return Number.isInteger(value) ? value : null; // 소수점 제거
+            return Number.isInteger(value) ? value : null; 
           },
         },
       },
