@@ -1,3 +1,7 @@
+<<<<<<< HEAD
+=======
+
+>>>>>>> fe357b3d7a883fce83fdde8cab99c2c6a9b516d2
 import React, { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
@@ -15,8 +19,13 @@ const KakaoCallback = ({ setUser }) => {
         .then(response => {
           const data = response.data;
           if (data.success) {
+<<<<<<< HEAD
             setUser(data.user); 
             navigate('/'); 
+=======
+            setUser(data.user); // 사용자 정보 설정
+            navigate('/'); // 로그인 성공 시 메인 페이지로 이동
+>>>>>>> fe357b3d7a883fce83fdde8cab99c2c6a9b516d2
           } else {
             console.error("로그인 실패:", data);
           }
