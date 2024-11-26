@@ -11,7 +11,7 @@ export function KakaoRedirect() {
       if (!code) {
         console.error("Authorization code가 없습니다.");
         setIsLoading(false);
-        navigate("/login");
+        navigate("/");
         return;
       }
 
@@ -27,7 +27,7 @@ export function KakaoRedirect() {
         if (!response.ok) {
           console.error(`응답 오류: ${response.status} - ${response.statusText}`);
           setIsLoading(false);
-          navigate("/login"); // 실패 시 로그인 페이지로 리디렉션
+          navigate("/"); // 실패 시 로그인 페이지로 리디렉션
           return;
         }
 
@@ -41,12 +41,12 @@ export function KakaoRedirect() {
         } else {
           console.error("인증에 실패했습니다:", data);
           setIsLoading(false);
-          navigate("/login"); // 실패 시 로그인 페이지로 리디렉션
+          navigate("/"); // 실패 시 로그인 페이지로 리디렉션
         }
       } catch (error) {
         console.error("Fetch 요청 오류:", error);
         setIsLoading(false);
-        navigate("/login"); // 오류 발생 시 로그인 페이지로 리디렉션
+        navigate("/"); // 오류 발생 시 로그인 페이지로 리디렉션
       }
     }
 
