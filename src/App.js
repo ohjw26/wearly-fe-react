@@ -1,20 +1,23 @@
 import './App.css';
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes, Navigate } from 'react-router-dom';
 import RecommendationPage from './RecommendationPage';
 import NaverCallback from './NaverCallback';
-import { GoogleOAuthProvider } from '@react-oauth/google';
+import GoogleCallback from './GoogleCallback';
 import Login from './Login';
 import KakaoRedirect from './KakaoRedirect';
 import HomePage from './HomePage';
 import MyPage from './MyPage';
+import RecommendationRecord from './RecommendationRecord';
+import InputPage from './InputPage';
 
 function App() {
   const [location, setLocation] = useState({ latitude: null, longitude: null });
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [loading, setLoading] = useState(true); // 초기 로딩 상태 추가
+  const [loading, setLoading] = useState(true);
   const [user, setUser] = useState(null);
+  
 
   // 현재 위치 정보(Geolocation)
   useEffect(() => {
@@ -40,7 +43,7 @@ function App() {
       .then(response => {
         if (response.status === 200) {
           console.log("인증된 사용자:", response.data);
-          setIsAuthenticated(true); // 인증된 상태로 설정
+          setIsAuthenticated(true); 
           setUser(response.data);
         } else {
           console.log("로그인되지 않은 상태");
@@ -50,34 +53,35 @@ function App() {
       .catch(error => {
         if (error.response && error.response.status === 401) {
           console.log("로그인되지 않은 상태 (401 Unauthorized)");
-          setIsAuthenticated(false); // 인증되지 않은 상태로 설정
+          setIsAuthenticated(false); 
         } else {
           console.error("세션 확인 실패:", error);
         }
       })
       .finally(() => {
         console.log("세션 확인 완료, 로딩 상태 해제");
-        setLoading(false); // 로딩 상태 해제
+        setLoading(false); 
       });
   }, []);
   
-  // 인증 확인이 완료될 때까지 로딩 화면 표시
   if (loading) {
     return <div>로딩 중...</div>;
   }
 
   return (
-    <GoogleOAuthProvider clientId="99392649641-0tqkt82asutqmco6eehl39arpc1ef9o2.apps.googleusercontent.com">
-      <Router>
-        <Routes>
-          <Route path="/" element={isAuthenticated ? <HomePage location={location} user={user} /> : <Login />} />
-          <Route path="/recommendation" element={isAuthenticated ? <RecommendationPage location={location} /> : <Login />} />
-          <Route path="/oauth/kakao" element={<KakaoRedirect setUser={setUser} />} />
-          <Route path="/auth/naver/callback" element={<NaverCallback setIsAuthenticated={setIsAuthenticated} />} />
-          <Route path="/mypage" element={isAuthenticated ? <MyPage /> : <Login />} />
-        </Routes>
-      </Router>
-    </GoogleOAuthProvider>
+    <Router>
+      <Routes>
+        <Route path="/" element={isAuthenticated ? <HomePage location={location} user={user} /> : <Navigate to="/login" />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/recommendation" element={isAuthenticated ? <RecommendationPage location={location} /> : <Navigate to="/login" />} />
+        <Route path="/oauth/kakao" element={<KakaoRedirect setUser={setUser} />} />
+        <Route path="/auth/naver/callback" element={<NaverCallback setIsAuthenticated={setIsAuthenticated} />} />
+        <Route path="/auth/google/callback" element={<GoogleCallback setUser={setUser} />} />
+        <Route path="/mypage" element={isAuthenticated ? <MyPage /> : <Navigate to="/login" />} />
+        <Route path="/inputpage" element={<InputPage />} />
+        <Route path="/recommendations" element={<RecommendationRecord />} />
+      </Routes>
+    </Router>
   );
 }
 

@@ -27,9 +27,28 @@ body {
 }
 
 .header-title {
-  font-size: 1.5rem; 
+  font-size: 2rem;
   color: #333;
-  margin: 0;
+  cursor: pointer;
+  transition: color 0.3s, transform 0.3s; /* 부드러운 애니메이션 효과 */
+}
+
+/* hover 스타일 */
+.header-title:hover {
+  color: #007bff; /* 파란색으로 변경 */
+  transform: scale(1.1); /* 약간 확대 */
+  text-decoration: underline; /* 밑줄 추가 */
+}
+
+.warning-message {
+  text-align: center;
+  margin-top: 20px;
+  padding: 10px;
+  background-color: #ffe4e1;
+  color: #b22222;
+  border: 1px solid #b22222;
+  border-radius: 5px;
+  font-size: 14px;
 }
 
 /* 마이페이지 버튼 */
@@ -84,48 +103,4 @@ h1 {
 
 .recommendation-button:hover {
   background-color: #a1d66e;
-}
-
-/* 로그인 페이지 스타일 */
-.login-container {
-  width: 100%;
-  max-width: 400px;
-  margin: 0 auto;
-  padding: 20px;
-  text-align: center;
-}
-
-.social-login-section, .social-signup-section {
-  margin-bottom: 20px;
-  display: flex;
-  flex-direction: column; 
-  align-items: center; 
-}
-
-.divider {
-  font-size: 14px;
-  color: #999;
-  text-align: center;
-  margin: 20px 0;
-}
-
-.google-login-button {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  margin-top: 10px;
-}
-
-.kakao-login-image {
-  width: 100%;
-  max-width: 200px; 
-  cursor: pointer;
-  margin-top: 10px;
-}
-
-.naver-login-image {
-  width: 100%;
-  max-width: 200px;
-  cursor: pointer;
-  margin-top: 10px;
 }

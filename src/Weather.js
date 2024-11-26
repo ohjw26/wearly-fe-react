@@ -3,12 +3,13 @@ import axios from 'axios';
 
 export default function Weather({ location, onWeatherData, displayWeather = true }) {
   const [weatherData, setWeatherData] = useState(null);
+  const [airPollutionData, setAirPollutionData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [uvi, setUvi] = useState(null);
 
-  const API_KEY = 'ce26337db0684be9c487f5a29a80533c'; // OpenWeatherMap API 키
+  const API_KEY = 'c3e031b3ed33b62d44e256b945b8cae8';
 
-  // 날씨 설명을 커스터마이징할 수 있는 매핑 테이블
   const weatherDescriptionMap = {
     'clear sky': '맑음',
     'few clouds': '구름 조금',
@@ -24,50 +25,111 @@ export default function Weather({ location, onWeatherData, displayWeather = true
 
   useEffect(() => {
     if (location.latitude && location.longitude) {
-      axios
-        .get(`https://api.openweathermap.org/data/2.5/weather?lat=${location.latitude}&lon=${location.longitude}&appid=${API_KEY}&units=metric`)
-        .then((response) => {
-          setWeatherData(response.data);
-          setLoading(false);
+      setLoading(true);
+
+      const weatherUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${location.latitude}&lon=${location.longitude}&appid=${API_KEY}&units=metric`;
+      const oneCallUrl = `https://api.openweathermap.org/data/3.0/onecall?lat=${location.latitude}&lon=${location.longitude}&exclude=minutely,hourly,alerts&appid=${API_KEY}&units=metric`;
+      const airPollutionUrl = `https://api.openweathermap.org/data/2.5/air_pollution?lat=${location.latitude}&lon=${location.longitude}&appid=${API_KEY}`;
+
+      Promise.all([
+        axios.get(weatherUrl),
+        axios.get(oneCallUrl),
+        axios.get(airPollutionUrl),
+      ])
+        .then(([weatherResponse, oneCallResponse, airPollutionResponse]) => {
+          const weatherData = weatherResponse.data;
+          const oneCallData = oneCallResponse.data;
+          const airPollutionData = airPollutionResponse.data.list[0].components;
+
+          setWeatherData({
+            name: weatherData.name,
+            temp: weatherData.main.temp,
+            tempMax: oneCallData.daily[0].temp.max,
+            tempMin: oneCallData.daily[0].temp.min,
+            description: weatherData.weather[0].description,
+            icon: weatherData.weather[0].icon,
+            humidity: weatherData.main.humidity,
+            windSpeed: weatherData.wind.speed,
+            rain: weatherData.rain ? weatherData.rain["1h"] || 0 : 0, 
+            snow: weatherData.snow ? weatherData.snow["1h"] || 0 : 0,
+          });
+
+          setUvi(oneCallData.current.uvi);
+          setAirPollutionData(airPollutionData);
+
           if (onWeatherData) {
-            onWeatherData(response.data); // 날씨 데이터를 부모 컴포넌트로 전달
+            onWeatherData({
+              name: weatherData.name,
+              temp: weatherData.main.temp,
+              tempMax: oneCallData.daily[0].temp.max,
+              tempMin: oneCallData.daily[0].temp.min,
+              description: weatherData.weather[0].description,
+              icon: weatherData.weather[0].icon,
+              humidity: weatherData.main.humidity,
+              windSpeed: weatherData.wind.speed,
+              uvi: oneCallData.current.uvi,
+              airPollution: airPollutionData,
+              rain: weatherData.rain ? weatherData.rain["1h"] || 0 : 0,
+              snow: weatherData.snow ? weatherData.snow["1h"] || 0 : 0,
+            });
           }
+
+          setLoading(false);
         })
-        .catch((error) => {
+        .catch(() => {
           setError('날씨 정보를 가져오는 데 실패했습니다.');
           setLoading(false);
         });
     }
   }, [location]);
 
-  // 날씨 설명을 커스터마이징하여 반환하는 함수
   const getCustomWeatherDescription = (description) => {
-    const lowerCaseDescription = description.toLowerCase(); // 소문자로 변환 후 매핑
-    return weatherDescriptionMap[lowerCaseDescription] || description; // 매핑 테이블에 없으면 기본 설명 사용
+    const lowerCaseDescription = description.toLowerCase();
+    return weatherDescriptionMap[lowerCaseDescription] || description;
+  };
+
+  const getSeverityColor = (value, type) => {
+    if (type === "uv") {
+      if (value <= 2) return "green";
+      if (value <= 5) return "#FFD700"; 
+      if (value <= 7) return "orange";
+      return "red";
+    } else if (type === "pm10" || type === "pm2_5") {
+      if (value <= 15) return "green";
+      if (value <= 35) return "#FFD700"; 
+      if (value <= 75) return "orange";
+      return "red";
+    }
   };
 
   return (
-    <div>
-      {displayWeather && (
-        <>
-          <h2>현재 위치의 날씨</h2>
-          {loading ? (
-            <p>Loading...</p>
-          ) : error ? (
-            <p>{error}</p>
-          ) : weatherData ? (
-            <div>
-              <p>지역: {weatherData.name}</p>
-              <p>온도: {weatherData.main.temp}°C</p>
-              <p>날씨: {getCustomWeatherDescription(weatherData.weather[0].description)}</p>
-              <p>습도: {weatherData.main.humidity}%</p>
-              <p>풍속: {weatherData.wind.speed} m/s</p>
-            </div>
-          ) : null}
-        </>
-      )}
+    <div style={{ textAlign: 'center', padding: '20px', fontFamily: 'Arial, sans-serif' }}>
+      {loading ? (
+        <p>로딩 중...</p>
+      ) : error ? (
+        <p>{error}</p>
+      ) : weatherData ? (
+        <div>
+          {/* 현재 위치와 날짜/시간 */}
+          <h1 style={{ margin: '10px 0' }}>{weatherData.name}</h1>
+          <p style={{ margin: '5px 0', fontSize: '18px' }}>{new Date().toLocaleString()}</p>
+
+          {/* 날씨 아이콘 */}
+          <img
+            src={`http://openweathermap.org/img/wn/${weatherData.icon}@2x.png`}
+            alt={weatherData.description}
+            style={{ width: '100px', height: '100px', margin: '10px 0' }}
+          />
+
+          {/* 날씨 정보 */}
+          <h2 style={{ margin: '5px 0'}}>{weatherData.temp.toFixed(1)}°C</h2>
+          <p style={{ margin: '10px 0', fontSize: '16px' }}>습도: {weatherData.humidity}%</p>
+          <p style={{ margin: '10px 0', fontSize: '16px' }}>풍속: {weatherData.windSpeed} m/s</p>
+          <p>자외선: <span style={{ margin: '10px 0', fontSize: '16px', color: getSeverityColor(uvi, "uv") }}>{uvi}</span></p>
+          <p>미세먼지: <span style={{ color: getSeverityColor(airPollutionData?.pm10, "pm10") }}>{airPollutionData ? airPollutionData.pm10 + " µg/m³" : '데이터 없음'}</span></p>
+          <p>초미세먼지: <span style={{ color: getSeverityColor(airPollutionData?.pm2_5, "pm2_5") }}>{airPollutionData ? airPollutionData.pm2_5 + " µg/m³" : '데이터 없음'}</span></p>
+        </div>
+      ) : null}
     </div>
   );
 }
-
-
