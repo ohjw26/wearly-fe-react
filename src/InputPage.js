@@ -6,7 +6,7 @@ import "./InputPage.css";
 function InputPage() {
   const [customDate, setCustomDate] = useState("");
   const [customLocation, setCustomLocation] = useState("");
-  const [additionalInfo, setAdditionalInfo] = useState(""); 
+  const [additionalInfo, setAdditionalInfo] = useState("");
   const [error, setError] = useState(null);
   const navigate = useNavigate();
 
@@ -61,6 +61,10 @@ function InputPage() {
     });
   };
 
+  const handleBackToMain = () => {
+    navigate("/");
+  };
+
   return (
     <div className="weather-input-container">
       <div className="input-group">
@@ -101,6 +105,9 @@ function InputPage() {
       <div className="button-group">
         <button onClick={handleSubmit} className="btn">
           조회하기
+        </button>
+        <button onClick={handleBackToMain} className="btn btn-back">
+          뒤로가기
         </button>
       </div>
       {error && <p className="error">{error}</p>}

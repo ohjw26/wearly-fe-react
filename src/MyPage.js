@@ -19,8 +19,9 @@ function MyPage() {
   // const handleHomeClick = () => {
   //   navigate('/');
   // };
-
-  
+  const handleBackToMain = () => {
+    navigate("/");
+  };
 
   // 사용자 데이터 가져오기
   useEffect(() => {
@@ -188,8 +189,7 @@ function MyPage() {
               <LogOut size={18} />
               로그아웃
             </button>
-            <button className="btn btn-secondary" onClick={() => navigate(-1)}>
-              <ChevronLeft size={18} />
+            <button onClick={handleBackToMain} className="btn btn-secondary">
               뒤로가기
             </button>
           </div>
