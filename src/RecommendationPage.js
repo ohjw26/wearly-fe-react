@@ -21,7 +21,8 @@ function RecommendationPage({ location }) {
   const [user, setUser] = useState(null);
   const [images, setImages] = useState({});
   const availableColors = Object.keys(colors);
-  const [recommendations, setRecommendations] = useState(null); // recommendations 상태 추가
+  const [recommendations, setRecommendations] = useState(null); 
+  const additionalInfo = state?.additionalInfo || "";
 
   const handleMyPageClick = () => {
     navigate("/mypage");
@@ -45,8 +46,10 @@ function RecommendationPage({ location }) {
 
     //위치 확인
     useEffect(() => {
-      console.log("Received customLocation:", customLocation); 
-    }, [customLocation]);
+      console.log("Received addressName:", addressName);
+      console.log("Received state:", state);
+    }, [state, addressName]);
+    
   
     //
     useEffect(() => {
@@ -111,6 +114,7 @@ function RecommendationPage({ location }) {
             나는 키가 ${user.height} 이고, 몸무게가 ${user.weight}인 ${user.age}세 ${user.gender}이고 좋아하는 패션 스타일은 ${user.style} 입니다. \n
             그리고 오늘의 날씨는 ${weatherData.description}이고 온도는 ${weatherData.temp}°C, 최고 기온은 ${weatherData.tempMax}°C, 최저 기온은 ${weatherData.tempMin}°C입니다. \n
             습도는 ${weatherData.humidity}%이고 풍속은 ${weatherData.windSpeed}m/s, 강수량은 ${weatherData.rain}mm, 강설량은 ${weatherData.snow}mm, 자외선 지수는 ${weatherData.uvi}, 미세먼지 농도는 ${weatherData.airPollution.pm10}µg/m³, 초미세먼지 농도는 ${weatherData.airPollution.pm2_5}µg/m³입니다.\n
+            추가 입력사항으로 다음과 같은 내용이 제공되었습니다: "${additionalInfo}".\n
             알려준 나의 정보와 날씨 정보를 바탕으로 날씨에 맞는 옷차림을 마련하려고 합니다.\n
             나에게 이 날씨에 알맞는 코디를 추천해주세요.\n
             추천은 아우터, 상의, 하의, 패션잡화, 아이템, 추천 이유와 해당 아이템에 대한 설명 별로 카테고리를 나누어서 다음과 같이 json 형식으로 추천해주세요. \n
@@ -125,7 +129,6 @@ function RecommendationPage({ location }) {
             이때 색상은 반드시 다음 색상 목록 중에서만 선택해주세요: ${colorList}.
             아이템 정보에 해당하는 json 형식의 응답 외에는 어떤 것도 제공하지 말아주세요.
             
-            여기서 패션잡화란 모자, 비니, 스카프, 크로스백, 신발 등과 같이 날씨나 스타일별로 포인트를 줄 수 있는 소품을 말하고,\n
             추천 이유와 설명에는 어떤 날씨적 특징 때문에 혹은 스타일적 특징 때문에 해당 아이템을 추천했는지에 대한 이유가 반드시 포함되어야 하고 \n
             아이템이 코디에서 혹은 날씨에서 어떤 역할을 하는 지에 대한 설명이 들어가야 합니다. \n
             추천을 해줄 때의 어조는 경쾌하고 친절하게 하지만 예의바른 어조로 추천해줬으면 좋겠습니다.`;
@@ -279,7 +282,8 @@ function RecommendationPage({ location }) {
           <div className="recommendation-weather-row">
             
             <div className="recommendation-weather-left">
-            <p><strong>지역:</strong> {addressName || weatherData.name}</p>
+              <p><strong>지역:</strong> {addressName || customLocation || "알 수 없는 위치"}</p>
+
               <p><strong>날씨:</strong> {weatherData.description}</p>
               <p><strong>현재 온도:</strong> {weatherData.temp}°C</p>
               <p><strong>최고 기온:</strong> {weatherData.tempMax}°C</p>
