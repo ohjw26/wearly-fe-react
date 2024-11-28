@@ -15,7 +15,7 @@
     padding: 10px;
     gap: 20px;
     align-items: center;
-    scrollbar-width: thin; /* Firefox용 */
+    scrollbar-width: thin;
     scrollbar-color: #ccc transparent;
   }
   
@@ -32,7 +32,7 @@
   }
   
   .weather-item-hour.current {
-    font-weight: bold; /* 현재 시간 굵게 표시 */
+    font-weight: bold;
   }
   
   .weather-item-emoji {
@@ -50,17 +50,17 @@
     color: #007bff;
   }
   
-  /* Custom Scrollbar */
+
   .weather-chart-container::-webkit-scrollbar {
-    height: 6px; /* 스크롤바 높이 */
+    height: 6px; 
   }
   
   .weather-chart-container::-webkit-scrollbar-thumb {
-    background-color: #ccc; /* 스크롤바 색상 */
-    border-radius: 10px; /* 둥근 모서리 */
+    background-color: #ccc;
+    border-radius: 10px; 
   }
   
   .weather-chart-container::-webkit-scrollbar-track {
-    background: transparent; /* 스크롤바 트랙 배경 */
+    background: transparent;
   }
   

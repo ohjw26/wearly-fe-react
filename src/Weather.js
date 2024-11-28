@@ -104,9 +104,7 @@ export default function Weather({ location, onWeatherData, displayWeather = true
 
   return (
     <div style={{ textAlign: 'center', padding: '20px', fontFamily: 'Arial, sans-serif' }}>
-      {loading ? (
-        <p>로딩 중...</p>
-      ) : error ? (
+      {error ? (
         <p>{error}</p>
       ) : weatherData ? (
         <div>

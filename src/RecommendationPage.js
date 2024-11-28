@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useLocation } from "react-router-dom";
+import { Spin } from "antd";
 import axios from "axios";
 import Weather from "./Weather";
 import "./RecommendationPage.css";
@@ -275,7 +276,13 @@ function RecommendationPage({ location }) {
       <div className="recommendation-page">
         <div className="background-pattern"></div>
         <main className="main-content">
-          {weatherData ? (
+        {loading ? (
+          <Spin tip="Loading..." size="large">
+            <div style={{ minHeight: "200px" }}></div>
+          </Spin>
+        ) : error ? (
+          <div className="error-message">{error}</div>
+        ) : weatherData ? (
             <div className="weather-card">
               <h2 className="weather-title">
                 {customDate || new Date().toLocaleDateString()} {addressName}의 날씨
@@ -317,11 +324,7 @@ function RecommendationPage({ location }) {
             <p>위치 정보를 가져오는 중...</p>
           )}
   
-          {loading ? (
-            <div className="loading-spinner">
-              <div className="spinner"></div>
-            </div>
-          ) : error ? (
+          {error ? (
             <div className="error-message">{error}</div>
           ) : recommendations && (
             <div className="recommendations-container">

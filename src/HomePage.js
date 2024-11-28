@@ -2,8 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
 import WeatherChart from './WeatherChart';
+import RainfallChart from './RainfallChart';
 import './HomePage.css';
 import { Home, Shirt, User } from 'lucide-react';
+import { Spin, Alert } from 'antd'; // Ant Design 추가
 
 function HomePage({ location, user }) {
   const navigate = useNavigate();
@@ -13,12 +15,13 @@ function HomePage({ location, user }) {
   const [error, setError] = useState(null);
   const [uvi, setUvi] = useState(null);
   const [airPollutionData, setAirPollutionData] = useState(null);
+  const [rainfallData, setRainfallData] = useState([]); // 시간대별 강수량 데이터
 
   useEffect(() => {
     if (location.latitude && location.longitude) {
       const API_KEY = 'c3e031b3ed33b62d44e256b945b8cae8';
       const weatherUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${location.latitude}&lon=${location.longitude}&appid=${API_KEY}&units=metric`;
-      const oneCallUrl = `https://api.openweathermap.org/data/3.0/onecall?lat=${location.latitude}&lon=${location.longitude}&exclude=minutely,hourly,alerts&appid=${API_KEY}&units=metric`;
+      const oneCallUrl = `https://api.openweathermap.org/data/3.0/onecall?lat=${location.latitude}&lon=${location.longitude}&exclude=minutely,daily,alerts&appid=${API_KEY}&units=metric`;
       const airPollutionUrl = `https://api.openweathermap.org/data/2.5/air_pollution?lat=${location.latitude}&lon=${location.longitude}&appid=${API_KEY}`;
 
       Promise.all([
@@ -30,9 +33,22 @@ function HomePage({ location, user }) {
           setWeatherData(weatherResponse.data);
           setUvi(oneCallResponse.data.current.uvi);
           setAirPollutionData(airPollutionResponse.data.list[0].components);
+
+          // 날짜별 강수량 데이터 생성 (24시간만 출력)
+          const hourlyRainfall = oneCallResponse.data.hourly
+            .slice(0, 24) // 24시간 데이터만
+            .map((hour) => ({
+              time: new Date(hour.dt * 1000).toLocaleTimeString('ko-KR', {
+                hour: '2-digit',
+                minute: '2-digit',
+              }),
+              rainfall: hour.rain?.['1h'] || 0, // 시간대별 강수량
+            }));
+          setRainfallData(hourlyRainfall);
+
           setLoading(false);
         })
-        .catch(error => {
+        .catch((error) => {
           setError('날씨 정보를 가져오는 데 실패했습니다.');
           setLoading(false);
         });
@@ -55,16 +71,16 @@ function HomePage({ location, user }) {
   };
 
   const getSeverityColor = (value, type) => {
-    if (type === "uv") {
-      if (value <= 2) return "green";
-      if (value <= 5) return "#FFD700";
-      if (value <= 7) return "orange";
-      return "red";
-    } else if (type === "pm10" || type === "pm2_5") {
-      if (value <= 15) return "green";
-      if (value <= 35) return "#FFD700";
-      if (value <= 75) return "orange";
-      return "red";
+    if (type === 'uv') {
+      if (value <= 2) return 'green';
+      if (value <= 5) return '#FFD700';
+      if (value <= 7) return 'orange';
+      return 'red';
+    } else if (type === 'pm10' || type === 'pm2_5') {
+      if (value <= 15) return 'green';
+      if (value <= 35) return '#FFD700';
+      if (value <= 75) return 'orange';
+      return 'red';
     }
   };
 
@@ -72,9 +88,20 @@ function HomePage({ location, user }) {
     <div className="home-page">
       <div className="weather-container">
         {loading ? (
-          <div className="loading">로딩 중...</div>
+          <Spin tip="날씨 데이터를 로드 중입니다...">
+            <Alert
+              message="데이터 로딩 중"
+              description="날씨 정보를 불러오는 중입니다. 잠시만 기다려주세요."
+              type="info"
+            />
+          </Spin>
         ) : error ? (
-          <div className="error">{error}</div>
+          <Alert
+            message="오류 발생"
+            description={error}
+            type="error"
+            showIcon
+          />
         ) : weatherData ? (
           <>
             <div className="weather-card">
@@ -84,21 +111,19 @@ function HomePage({ location, user }) {
                   year: 'numeric',
                   month: 'long',
                   day: 'numeric',
-                  weekday: 'long'
+                  weekday: 'long',
                 })}
               </div>
-
               <div className="temperature">
                 {Math.round(weatherData.main.temp)}°C
               </div>
-
               <div className="weather-icon">
                 <span style={{ fontSize: '32px' }}>
                   {getWeatherEmoji(weatherData.weather[0].icon)}
                 </span>
                 <span>{weatherData.weather[0].description}</span>
               </div>
-
+              
               <div className="weather-metrics">
                 <div className="metric">
                   <span className="metric-label">체감온도</span>
@@ -140,11 +165,11 @@ function HomePage({ location, user }) {
 
             <div className="chart-section">
               <WeatherChart location={location} />
+              {rainfallData.length > 0 && <RainfallChart hourlyRainfallData={rainfallData} />}
             </div>
           </>
         ) : null}
       </div>
-
       <nav className="bottom-nav">
         <button
           className={`nav-item ${currentLocation.pathname === '/' ? 'active' : ''}`}
