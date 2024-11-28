@@ -184,10 +184,10 @@ function MyPage() {
               <LogOut size={18} />
               로그아웃
             </button>
-            <button className="btn btn-secondary" onClick={() => navigate(-1)}>
+            {/* <button className="btn btn-secondary" onClick={() => navigate(-1)}>
               <ChevronLeft size={18} />
               뒤로가기
-            </button>
+            </button> */}
           </div>
         </div>
       </main>

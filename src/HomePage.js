@@ -14,6 +14,11 @@ function HomePage({ location, user }) {
   const [uvi, setUvi] = useState(null);
   const [airPollutionData, setAirPollutionData] = useState(null);
 
+  // 사용자 정보가 모두 입력되었는지 확인하는 함수
+  const isUserInfoComplete = () => {
+    return user.name && user.age && user.height && user.weight && user.style;
+  };
+
   useEffect(() => {
     if (location.latitude && location.longitude) {
       const API_KEY = 'c3e031b3ed33b62d44e256b945b8cae8';
@@ -68,6 +73,8 @@ function HomePage({ location, user }) {
     }
   };
 
+  
+
   return (
     <div className="home-page">
       <div className="weather-container">
@@ -77,6 +84,11 @@ function HomePage({ location, user }) {
           <div className="error">{error}</div>
         ) : weatherData ? (
           <>
+            {!isUserInfoComplete() && (
+              <div className="warning-message">
+                회원님의 정보를 입력하시면 보다 정밀한 추천이 가능합니다😊
+              </div>
+            )}
             <div className="weather-card">
               <div className="location">{weatherData.name}</div>
               <div className="date">
