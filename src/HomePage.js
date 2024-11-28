@@ -5,7 +5,7 @@ import WeatherChart from './WeatherChart';
 import RainfallChart from './RainfallChart';
 import './HomePage.css';
 import { Home, Shirt, User } from 'lucide-react';
-import { Spin, Alert } from 'antd'; // Ant Design 추가
+import { Spin, Alert } from 'antd'; 
 
 function HomePage({ location, user }) {
   const navigate = useNavigate();
@@ -15,9 +15,8 @@ function HomePage({ location, user }) {
   const [error, setError] = useState(null);
   const [uvi, setUvi] = useState(null);
   const [airPollutionData, setAirPollutionData] = useState(null);
-  const [rainfallData, setRainfallData] = useState([]); // 시간대별 강수량 데이터
+  const [rainfallData, setRainfallData] = useState([]); 
 
-  // 사용자 정보가 모두 입력되었는지 확인하는 함수
   const isUserInfoComplete = () => {
     return user.name && user.age && user.height && user.weight && user.style;
   };
@@ -39,15 +38,14 @@ function HomePage({ location, user }) {
           setUvi(oneCallResponse.data.current.uvi);
           setAirPollutionData(airPollutionResponse.data.list[0].components);
 
-          // 날짜별 강수량 데이터 생성 (24시간만 출력)
           const hourlyRainfall = oneCallResponse.data.hourly
-            .slice(0, 24) // 24시간 데이터만
+            .slice(0, 24)
             .map((hour) => ({
               time: new Date(hour.dt * 1000).toLocaleTimeString('ko-KR', {
                 hour: '2-digit',
                 minute: '2-digit',
               }),
-              rainfall: hour.rain?.['1h'] || 0, // 시간대별 강수량
+              rainfall: hour.rain?.['1h'] || 0,
             }));
           setRainfallData(hourlyRainfall);
 
@@ -89,18 +87,12 @@ function HomePage({ location, user }) {
     }
   };
 
-  
-
   return (
     <div className="home-page">
       <div className="weather-container">
         {loading ? (
-          <Spin tip="날씨 데이터를 로드 중입니다...">
-            <Alert
-              message="데이터 로딩 중"
-              description="날씨 정보를 불러오는 중입니다. 잠시만 기다려주세요."
-              type="info"
-            />
+          <Spin tip="Loading..." size="large">
+            <div style={{ minHeight: "200px" }}></div>
           </Spin>
         ) : error ? (
           <Alert
@@ -112,9 +104,11 @@ function HomePage({ location, user }) {
         ) : weatherData ? (
           <>
             {!isUserInfoComplete() && (
-              <div className="warning-message">
-                회원님의 정보를 입력하시면 보다 정밀한 추천이 가능합니다😊
-              </div>
+              <Alert
+                message="회원님의 정보를 입력하시면 보다 정밀한 추천이 가능합니다😊"
+                type="warning"
+                showIcon
+              />
             )}
             <div className="weather-card">
               <div className="location">{weatherData.name}</div>

@@ -179,20 +179,20 @@ function RecommendationPage({ location }) {
     const saveRecordToBackend = async (recommendations) => {
       try {
         const recordData = {
-          platformId: user.platformId, // 사용자 고유 ID
-          location: weatherData.name, // 지역 정보
-          weather: weatherData.description, // 날씨 설명
-          humidity: weatherData.humidity, // 습도
-          windSpeed: weatherData.windSpeed, // 풍속
-          uvIndex: weatherData.uvi, // 자외선 지수
-          fineDust: weatherData.airPollution.pm10, // 미세먼지 농도
-          outerwear: recommendations.아우터.아이템, // 아우터 추천
+          platformId: user.platformId,
+          location: weatherData.name,
+          weather: weatherData.description,
+          humidity: weatherData.humidity, 
+          windSpeed: weatherData.windSpeed, 
+          uvIndex: weatherData.uvi, 
+          fineDust: weatherData.airPollution.pm10, 
+          outerwear: recommendations.아우터.아이템, 
           outercolor: recommendations.아우터.색상,
-          tops: recommendations.상의.아이템, // 상의 추천
+          tops: recommendations.상의.아이템,
           topscolor: recommendations.상의.색상,
-          bottoms: recommendations.하의.아이템, // 하의 추천
+          bottoms: recommendations.하의.아이템, 
           bottomscolor: recommendations.하의.색상,
-          fashionAccessories: recommendations.패션잡화.아이템, // 패션잡화 추천
+          fashionAccessories: recommendations.패션잡화.아이템, 
           acccolor: recommendations.패션잡화.아이템.색상,
         };
   
@@ -245,8 +245,8 @@ function RecommendationPage({ location }) {
       await Promise.all([
         fetchImage(
           "아우터",
-          recommendations.아우터?.색상, // 추천된 색상 이름
-          recommendations.아우터?.아이템 // 추천된 아이템 이름
+          recommendations.아우터?.색상, 
+          recommendations.아우터?.아이템 
         ),
         fetchImage(
           "상의",
