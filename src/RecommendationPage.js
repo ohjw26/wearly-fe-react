@@ -6,10 +6,11 @@ import Weather from "./Weather";
 import "./RecommendationPage.css";
 import colors from './colors.json';
 import gender from './gender.json';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, Home, Shirt, User } from 'lucide-react';
 
 function RecommendationPage({ location }) {
   const navigate = useNavigate();
+  const currentLocation = useLocation();
   const { state } = useLocation();
   const [customDate, setCustomDate] = useState(state?.customDate || "");
   const [customLocation, setCustomLocation] = useState(state?.customLocation || "");
@@ -273,12 +274,6 @@ function RecommendationPage({ location }) {
     return (
       <div className="recommendation-page">
         <div className="background-pattern"></div>
-        <header className="top-bar">
-          <h1 className="wearly-logo" onClick={() => navigate('/')}>
-            <span className="logo-text">Wearly</span>
-          </h1>
-        </header>
-    
         <main className="main-content">
           {weatherData ? (
             <div className="weather-card">
@@ -321,7 +316,7 @@ function RecommendationPage({ location }) {
           ) : (
             <p>위치 정보를 가져오는 중...</p>
           )}
-    
+  
           {loading ? (
             <div className="loading-spinner">
               <div className="spinner"></div>
@@ -332,8 +327,8 @@ function RecommendationPage({ location }) {
             <div className="recommendations-container">
               {["아우터", "상의", "하의", "패션잡화"].map((category) => (
                 <div key={category} className="category-card">
-                  <h3 className="category-title">{category}</h3>
                   <div className="category-content">
+                    <h3 className="category-title">{category}</h3>
                     {images[category] ? (
                       <img
                         src={images[category]}
@@ -344,8 +339,12 @@ function RecommendationPage({ location }) {
                       <div className="image-placeholder">이미지 준비중</div>
                     )}
                     <div className="item-details">
-                      <p className="item-name">{recommendations[category]?.아이템}</p>
-                      <p className="item-color">{recommendations[category]?.색상}</p>
+                      <p className="item-name">
+                        {recommendations[category]?.아이템}
+                      </p>
+                      <p className="item-color">
+                        {recommendations[category]?.색상}
+                      </p>
                     </div>
                     <button
                       className="more-info-button"
@@ -357,7 +356,7 @@ function RecommendationPage({ location }) {
                             `https://www.musinsa.com/search/goods?keyword=${
                               recommendations[category]?.아이템
                             }&keywordType=keyword&gf=${genderValue}&color=${colorValue}`,
-                            '_blank'
+                            "_blank"
                           );
                         }
                       }}
@@ -368,7 +367,7 @@ function RecommendationPage({ location }) {
                   </div>
                 </div>
               ))}
-    
+  
               <div className="recommendation-explanation">
                 <h3>스타일 설명</h3>
                 <p>{recommendations["추천 이유와 설명"]}</p>
@@ -376,9 +375,32 @@ function RecommendationPage({ location }) {
             </div>
           )}
         </main>
+  
+        <nav className="bottom-nav">
+          <button 
+            className={`nav-item ${currentLocation.pathname === '/' ? 'active' : ''}`}
+            onClick={() => navigate('/')}
+          >
+            <Home size={24} />
+            <span>홈</span>
+          </button>
+          <button 
+            className={`nav-item ${currentLocation.pathname === '/inputpage' ? 'active' : ''}`}
+            onClick={() => navigate('/inputpage')}
+          >
+            <Shirt size={24} />
+            <span>코디</span>
+          </button>
+          <button 
+            className={`nav-item ${currentLocation.pathname === '/mypage' ? 'active' : ''}`}
+            onClick={() => navigate('/mypage')}
+          >
+            <User size={24} />
+            <span>마이페이지</span>
+          </button>
+        </nav>
       </div>
     );
-    
-}
+  }
 
 export default RecommendationPage;

@@ -1,0 +1,66 @@
+.weather-chart {
+    width: 100%;
+    padding: 20px;
+    background-color: #f9f9f9;
+  }
+  
+  .weather-chart h2 {
+    margin-bottom: 20px;
+    text-align: center;
+  }
+  
+  .weather-chart-container {
+    display: flex;
+    overflow-x: auto;
+    padding: 10px;
+    gap: 20px;
+    align-items: center;
+    scrollbar-width: thin; /* Firefox용 */
+    scrollbar-color: #ccc transparent;
+  }
+  
+  .weather-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 60px;
+  }
+  
+  .weather-item-hour {
+    font-size: 14px;
+    margin-bottom: 5px;
+  }
+  
+  .weather-item-hour.current {
+    font-weight: bold; /* 현재 시간 굵게 표시 */
+  }
+  
+  .weather-item-emoji {
+    font-size: 20px;
+    margin: 5px 0;
+  }
+  
+  .weather-item-temperature {
+    font-size: 14px;
+    margin-top: 5px;
+  }
+  
+  .weather-item-precipitation {
+    font-size: 12px;
+    color: #007bff;
+  }
+  
+  /* Custom Scrollbar */
+  .weather-chart-container::-webkit-scrollbar {
+    height: 6px; /* 스크롤바 높이 */
+  }
+  
+  .weather-chart-container::-webkit-scrollbar-thumb {
+    background-color: #ccc; /* 스크롤바 색상 */
+    border-radius: 10px; /* 둥근 모서리 */
+  }
+  
+  .weather-chart-container::-webkit-scrollbar-track {
+    background: transparent; /* 스크롤바 트랙 배경 */
+  }
+  

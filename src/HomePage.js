@@ -1,62 +1,173 @@
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
-import Weather from './Weather';
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import axios from 'axios';
 import WeatherChart from './WeatherChart';
+import './HomePage.css';
+import { Home, Shirt, User } from 'lucide-react';
 
 function HomePage({ location, user }) {
   const navigate = useNavigate();
+  const currentLocation = useLocation();
+  const [weatherData, setWeatherData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [uvi, setUvi] = useState(null);
+  const [airPollutionData, setAirPollutionData] = useState(null);
 
-  const handleRecommendationClick = () => {
-    navigate('/inputpage');
+  useEffect(() => {
+    if (location.latitude && location.longitude) {
+      const API_KEY = 'c3e031b3ed33b62d44e256b945b8cae8';
+      const weatherUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${location.latitude}&lon=${location.longitude}&appid=${API_KEY}&units=metric`;
+      const oneCallUrl = `https://api.openweathermap.org/data/3.0/onecall?lat=${location.latitude}&lon=${location.longitude}&exclude=minutely,hourly,alerts&appid=${API_KEY}&units=metric`;
+      const airPollutionUrl = `https://api.openweathermap.org/data/2.5/air_pollution?lat=${location.latitude}&lon=${location.longitude}&appid=${API_KEY}`;
+
+      Promise.all([
+        axios.get(weatherUrl),
+        axios.get(oneCallUrl),
+        axios.get(airPollutionUrl),
+      ])
+        .then(([weatherResponse, oneCallResponse, airPollutionResponse]) => {
+          setWeatherData(weatherResponse.data);
+          setUvi(oneCallResponse.data.current.uvi);
+          setAirPollutionData(airPollutionResponse.data.list[0].components);
+          setLoading(false);
+        })
+        .catch(error => {
+          setError('날씨 정보를 가져오는 데 실패했습니다.');
+          setLoading(false);
+        });
+    }
+  }, [location]);
+
+  const getWeatherEmoji = (weatherCode) => {
+    const weatherMap = {
+      '01d': '☀️', '01n': '🌙',
+      '02d': '⛅', '02n': '☁️',
+      '03d': '☁️', '03n': '☁️',
+      '04d': '☁️', '04n': '☁️',
+      '09d': '🌧️', '09n': '🌧️',
+      '10d': '🌦️', '10n': '🌧️',
+      '11d': '⛈️', '11n': '⛈️',
+      '13d': '❄️', '13n': '❄️',
+      '50d': '🌫️', '50n': '🌫️',
+    };
+    return weatherMap[weatherCode] || '🌈';
   };
 
-  const handleMyPageClick = () => {
-    navigate('/mypage');
+  const getSeverityColor = (value, type) => {
+    if (type === "uv") {
+      if (value <= 2) return "green";
+      if (value <= 5) return "#FFD700";
+      if (value <= 7) return "orange";
+      return "red";
+    } else if (type === "pm10" || type === "pm2_5") {
+      if (value <= 15) return "green";
+      if (value <= 35) return "#FFD700";
+      if (value <= 75) return "orange";
+      return "red";
+    }
   };
-
-  const handleHomeClick = () => {
-    navigate('/');
-  };
-
-  // 사용자 정보 검증
-  const isUserInfoComplete =
-    user &&
-    user.name &&
-    user.age &&
-    user.gender &&
-    user.height &&
-    user.weight;
 
   return (
-    <div className="app-container">
-      <header className="header">
-        <h1 className="header-title" onClick={handleHomeClick}>
-          Wearly
-        </h1>
-        <button className="mypage-button" onClick={handleMyPageClick}>
-          mypage
-        </button>
-      </header>
+    <div className="home-page">
+      <div className="weather-container">
+        {loading ? (
+          <div className="loading">로딩 중...</div>
+        ) : error ? (
+          <div className="error">{error}</div>
+        ) : weatherData ? (
+          <>
+            <div className="weather-card">
+              <div className="location">{weatherData.name}</div>
+              <div className="date">
+                {new Date().toLocaleDateString('ko-KR', {
+                  year: 'numeric',
+                  month: 'long',
+                  day: 'numeric',
+                  weekday: 'long'
+                })}
+              </div>
 
-      {/* 사용자 정보 미입력 경고 */}
-      {!isUserInfoComplete && (
-        <div className="warning-message">
-          회원님의 정보를 입력해 주시면 보다 정밀한 추천이 가능합니다😊
-        </div>
-      )}
+              <div className="temperature">
+                {Math.round(weatherData.main.temp)}°C
+              </div>
 
-      <div className="content-container">
-        <div className="weather-info">
-          <Weather location={location} />
-        </div>
-        <div className="weather-chart">
-          <WeatherChart location={location} />
-        </div>
+              <div className="weather-icon">
+                <span style={{ fontSize: '32px' }}>
+                  {getWeatherEmoji(weatherData.weather[0].icon)}
+                </span>
+                <span>{weatherData.weather[0].description}</span>
+              </div>
+
+              <div className="weather-metrics">
+                <div className="metric">
+                  <span className="metric-label">체감온도</span>
+                  <span className="metric-value">
+                    {Math.round(weatherData.main.feels_like)}°C
+                  </span>
+                </div>
+                <div className="metric">
+                  <span className="metric-label">습도</span>
+                  <span className="metric-value">{weatherData.main.humidity}%</span>
+                </div>
+                <div className="metric">
+                  <span className="metric-label">풍속</span>
+                  <span className="metric-value">{weatherData.wind.speed} m/s</span>
+                </div>
+              </div>
+
+              <div className="weather-metrics">
+                <div className="metric">
+                  <span className="metric-label">자외선</span>
+                  <span className="metric-value" style={{ color: getSeverityColor(uvi, "uv") }}>
+                    {uvi !== null ? uvi.toFixed(1) : 'N/A'}
+                  </span>
+                </div>
+                <div className="metric">
+                  <span className="metric-label">미세먼지</span>
+                  <span className="metric-value" style={{ color: getSeverityColor(airPollutionData?.pm10, "pm10") }}>
+                    {airPollutionData ? `${airPollutionData.pm10} µg/m³` : 'N/A'}
+                  </span>
+                </div>
+                <div className="metric">
+                  <span className="metric-label">초미세먼지</span>
+                  <span className="metric-value" style={{ color: getSeverityColor(airPollutionData?.pm2_5, "pm2_5") }}>
+                    {airPollutionData ? `${airPollutionData.pm2_5} µg/m³` : 'N/A'}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="chart-section">
+              <WeatherChart location={location} />
+            </div>
+          </>
+        ) : null}
       </div>
 
-      <button className="recommendation-button" onClick={handleRecommendationClick}>
-        코디 추천받으러 가기
-      </button>
+      <nav className="bottom-nav">
+        <button
+          className={`nav-item ${currentLocation.pathname === '/' ? 'active' : ''}`}
+          onClick={() => navigate('/')}
+        >
+          <Home size={24} />
+          <span>홈</span>
+        </button>
+        <button
+          className={`nav-item ${currentLocation.pathname === '/inputpage' ? 'active' : ''}`}
+          onClick={() => navigate('/inputpage')}
+        >
+          <Shirt size={24} />
+          <span>코디</span>
+        </button>
+        <button
+          className={`nav-item ${currentLocation.pathname === '/mypage' ? 'active' : ''}`}
+          onClick={() => navigate('/mypage')}
+        >
+          <User size={24} />
+          <span>마이페이지</span>
+        </button>
+      </nav>
     </div>
   );
 }
