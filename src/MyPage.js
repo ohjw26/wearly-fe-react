@@ -2,16 +2,17 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import './MyPage.css';
 import userIcon from './assets/userIcon.png';
-import { useNavigate } from 'react-router-dom';
-import { Edit, History, LogOut, ChevronLeft } from 'lucide-react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { Edit, History, LogOut, ChevronLeft, Home, Shirt, User } from 'lucide-react';
+
 
 function MyPage() {
   const [user, setUser] = useState(null);
   const [editMode, setEditMode] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [customStyle, setCustomStyle] = useState(false); // 직접 입력 활성화 상태
+  const [customStyle, setCustomStyle] = useState(false);
   const navigate = useNavigate();
-
+  const currentLocation = useLocation();
   // const handleMyPageClick = () => {
   //   navigate('/mypage');
   // };
@@ -71,11 +72,6 @@ function MyPage() {
   return (
     <div className="my-page">
       <div className="background-pattern"></div>
-      <header className="top-bar">
-        <h1 className="wearly-logo" onClick={() => navigate('/')}>
-          <span className="logo-text">Wearly</span>
-        </h1>
-      </header>
 
       <main className="main-content">
         <div className="profile-card">
@@ -195,6 +191,30 @@ function MyPage() {
           </div>
         </div>
       </main>
+
+      <nav className="bottom-nav">
+        <button 
+          className={`nav-item ${currentLocation.pathname === '/' ? 'active' : ''}`}
+          onClick={() => navigate('/')}
+        >
+          <Home size={24} />
+          <span>홈</span>
+        </button>
+        <button 
+          className={`nav-item ${currentLocation.pathname === '/inputpage' ? 'active' : ''}`}
+          onClick={() => navigate('/inputpage')}
+        >
+          <Shirt size={24} />
+          <span>코디</span>
+        </button>
+        <button 
+          className={`nav-item ${currentLocation.pathname === '/mypage' ? 'active' : ''}`}
+          onClick={() => navigate('/mypage')}
+        >
+          <User size={24} />
+          <span>마이페이지</span>
+        </button>
+      </nav>
     </div>
   );
 }

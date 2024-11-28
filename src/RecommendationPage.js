@@ -6,9 +6,11 @@ import Weather from "./Weather";
 import "./RecommendationPage.css";
 import colors from './colors.json';
 import gender from './gender.json';
+import { ChevronRight, Home, Shirt, User } from 'lucide-react';
 
 function RecommendationPage({ location }) {
   const navigate = useNavigate();
+  const currentLocation = useLocation();
   const { state } = useLocation();
   const [customDate, setCustomDate] = useState(state?.customDate || "");
   const [customLocation, setCustomLocation] = useState(state?.customLocation || "");
@@ -21,7 +23,8 @@ function RecommendationPage({ location }) {
   const [user, setUser] = useState(null);
   const [images, setImages] = useState({});
   const availableColors = Object.keys(colors);
-  const [recommendations, setRecommendations] = useState(null); // recommendations 상태 추가
+  const [recommendations, setRecommendations] = useState(null); 
+  const additionalInfo = state?.additionalInfo || "";
 
   const handleMyPageClick = () => {
     navigate("/mypage");
@@ -45,8 +48,10 @@ function RecommendationPage({ location }) {
 
     //위치 확인
     useEffect(() => {
-      console.log("Received customLocation:", customLocation); 
-    }, [customLocation]);
+      console.log("Received addressName:", addressName);
+      console.log("Received state:", state);
+    }, [state, addressName]);
+    
   
     //
     useEffect(() => {
@@ -111,6 +116,7 @@ function RecommendationPage({ location }) {
             나는 키가 ${user.height} 이고, 몸무게가 ${user.weight}인 ${user.age}세 ${user.gender}이고 좋아하는 패션 스타일은 ${user.style} 입니다. \n
             그리고 오늘의 날씨는 ${weatherData.description}이고 온도는 ${weatherData.temp}°C, 최고 기온은 ${weatherData.tempMax}°C, 최저 기온은 ${weatherData.tempMin}°C입니다. \n
             습도는 ${weatherData.humidity}%이고 풍속은 ${weatherData.windSpeed}m/s, 강수량은 ${weatherData.rain}mm, 강설량은 ${weatherData.snow}mm, 자외선 지수는 ${weatherData.uvi}, 미세먼지 농도는 ${weatherData.airPollution.pm10}µg/m³, 초미세먼지 농도는 ${weatherData.airPollution.pm2_5}µg/m³입니다.\n
+            추가 입력사항으로 다음과 같은 내용이 제공되었습니다: "${additionalInfo}".\n
             알려준 나의 정보와 날씨 정보를 바탕으로 날씨에 맞는 옷차림을 마련하려고 합니다.\n
             나에게 이 날씨에 알맞는 코디를 추천해주세요.\n
             추천은 아우터, 상의, 하의, 패션잡화, 아이템, 추천 이유와 해당 아이템에 대한 설명 별로 카테고리를 나누어서 다음과 같이 json 형식으로 추천해주세요. \n
@@ -125,7 +131,6 @@ function RecommendationPage({ location }) {
             이때 색상은 반드시 다음 색상 목록 중에서만 선택해주세요: ${colorList}.
             아이템 정보에 해당하는 json 형식의 응답 외에는 어떤 것도 제공하지 말아주세요.
             
-            여기서 패션잡화란 모자, 비니, 스카프, 크로스백, 신발 등과 같이 날씨나 스타일별로 포인트를 줄 수 있는 소품을 말하고,\n
             추천 이유와 설명에는 어떤 날씨적 특징 때문에 혹은 스타일적 특징 때문에 해당 아이템을 추천했는지에 대한 이유가 반드시 포함되어야 하고 \n
             아이템이 코디에서 혹은 날씨에서 어떤 역할을 하는 지에 대한 설명이 들어가야 합니다. \n
             추천을 해줄 때의 어조는 경쾌하고 친절하게 하지만 예의바른 어조로 추천해줬으면 좋겠습니다.`;
@@ -164,8 +169,6 @@ function RecommendationPage({ location }) {
           setLoading(false);
         })
         .catch((error) => {
-          setError("OpenAI API 요청 실패: " + error.message);
-          setLoading(false);
           setError("OpenAI API 요청 실패: " + error.message);
           setLoading(false);
         });
@@ -268,114 +271,136 @@ function RecommendationPage({ location }) {
       saveRecordToBackend(recommendations);
     };
 
-  return (
-    <div>
-      {/* 날씨 정보 표시 */}
-      {weatherData ? (
-        <div className="recommendation-weather-info">
-          <h3 className="recommendation-weather-title">
-            {customDate || new Date().toLocaleDateString()} {addressName || weatherData.name}의 날씨
-          </h3>
-          <div className="recommendation-weather-row">
-            
-            <div className="recommendation-weather-left">
-            <p><strong>지역:</strong> {addressName || weatherData.name}</p>
-              <p><strong>날씨:</strong> {weatherData.description}</p>
-              <p><strong>현재 온도:</strong> {weatherData.temp}°C</p>
-              <p><strong>최고 기온:</strong> {weatherData.tempMax}°C</p>
-              <p><strong>최저 기온:</strong> {weatherData.tempMin}°C</p>
+    return (
+      <div className="recommendation-page">
+        <div className="background-pattern"></div>
+        <main className="main-content">
+          {weatherData ? (
+            <div className="weather-card">
+              <h2 className="weather-title">
+                {customDate || new Date().toLocaleDateString()} {addressName}의 날씨
+              </h2>
+              <div className="weather-info">
+                <div className="weather-row">
+                  <span className="weather-label">날씨</span>
+                  <span className="weather-value">{weatherData.description}</span>
+                </div>
+                <div className="weather-row">
+                  <span className="weather-label">현재 온도</span>
+                  <span className="weather-value">{weatherData.temp}°C</span>
+                </div>
+                <div className="weather-row">
+                  <span className="weather-label">습도</span>
+                  <span className="weather-value">{weatherData.humidity}%</span>
+                </div>
+                <div className="weather-row">
+                  <span className="weather-label">풍속</span>
+                  <span className="weather-value">{weatherData.windSpeed} m/s</span>
+                </div>
+                <div className="weather-row">
+                  <span className="weather-label">자외선</span>
+                  <span className="weather-value">{weatherData.uvi}</span>
+                </div>
+                <div className="weather-row">
+                  <span className="weather-label">미세먼지</span>
+                  <span className="weather-value">{weatherData.airPollution.pm10} µg/m³</span>
+                </div>
+              </div>
             </div>
-            
-            <div className="recommendation-weather-right">
-              <p><strong>습도:</strong> {weatherData.humidity}%</p>
-              <p><strong>풍속:</strong> {weatherData.windSpeed} m/s</p>
-              <p><strong>자외선 지수:</strong> {weatherData.uvi}</p>
-              <p><strong>미세먼지:</strong> {weatherData.airPollution.pm10} µg/m³</p>
-              <p><strong>초미세먼지:</strong> {weatherData.airPollution.pm2_5} µg/m³</p>
+          ) : location?.latitude && location?.longitude ? (
+            <Weather
+              location={location}
+              onWeatherData={setWeatherData}
+              displayWeather={false}
+            />
+          ) : (
+            <p>위치 정보를 가져오는 중...</p>
+          )}
+  
+          {loading ? (
+            <div className="loading-spinner">
+              <div className="spinner"></div>
             </div>
-          </div>
-        </div>
-      ) : (
-        location.latitude && location.longitude ? (
-          <Weather
-            location={location}
-            onWeatherData={setWeatherData}
-            displayWeather={false}
-          />
-        ) : (
-          <p>위치 정보를 가져오는 중...</p>
-        )
-      )}
-
-      {prompt && (
-        <div>
-          <h3>OpenAI에 전송된 프롬프트:</h3>
-          <p>{prompt}</p>
-        </div>
-      )}
-
-      {/* 로딩중 표시 */}
-      {loading ? (
-        <div className="spinner"></div>
-      ) : error ? (
-        <p>{error}</p>
-      ) : (
-        response &&
-        response.choices &&
-        response.choices.length > 0 && (
-          <div>
-            <h3>OpenAI 응답:</h3>
-            <p>{response.choices[0]?.message?.content || "추천된 텍스트가 없습니다."}</p>
-          </div>
-        )
-      )}
-
-      {/* 코디 추천 이미지 표시 */}
-      <div className="recommendation-images">
-        <h3>추천된 코디 이미지</h3>
-        {["아우터", "상의", "하의", "패션잡화"].map((category) => {
-          const colorName = recommendations?.[category]?.색상; // 추천 데이터에서 색상 가져오기
-          const itemName = recommendations?.[category]?.아이템;
-          const colorValue = colorName ? colors[colorName] : null; // JSON에서 해당 색상 값 가져오기
-          const genderValue = user && user.gender ? gender[user.gender] : null; // gender.json에서 성별 값 가져오기
-
-          return (
-            <div key={category} className="recommendation-item">
-              <h4>{category}</h4>
-              {images[category] ? (
-                <>
-                  <img
-                    src={images[category]}
-                    alt={`${category} 이미지`}
-                    style={{ width: "150px", height: "150px" }}
-                    className="recommendation-image"
-                  />
-                  <button
-                    className="learn-more-button"
-                    onClick={() => {
-                      if (colorValue && genderValue) {
-                        window.open(
-                          `https://www.musinsa.com/search/goods?keyword=${itemName}&keywordType=keyword&gf=${genderValue}&color=${colorValue}`,
-                          "_blank"
-                        );
-                      } else {
-                        alert("해당 색상에 대한 정보가 없습니다.");
-                      }
-                    }}
-                  >
-                    {`${category} 더 알아보기`}
-                  </button>
-                </>
-              ) : (
-                <p>이미지를 가져오지 못했습니다.</p>
-              )}
+          ) : error ? (
+            <div className="error-message">{error}</div>
+          ) : recommendations && (
+            <div className="recommendations-container">
+              {["아우터", "상의", "하의", "패션잡화"].map((category) => (
+                <div key={category} className="category-card">
+                  <div className="category-content">
+                    <h3 className="category-title">{category}</h3>
+                    {images[category] ? (
+                      <img
+                        src={images[category]}
+                        alt={`${category} 추천`}
+                        className="category-image"
+                      />
+                    ) : (
+                      <div className="image-placeholder">이미지 준비중</div>
+                    )}
+                    <div className="item-details">
+                      <p className="item-name">
+                        {recommendations[category]?.아이템}
+                      </p>
+                      <p className="item-color">
+                        {recommendations[category]?.색상}
+                      </p>
+                    </div>
+                    <button
+                      className="more-info-button"
+                      onClick={() => {
+                        const colorValue = colors[recommendations[category]?.색상];
+                        const genderValue = user?.gender ? gender[user.gender] : null;
+                        if (colorValue && genderValue) {
+                          window.open(
+                            `https://www.musinsa.com/search/goods?keyword=${
+                              recommendations[category]?.아이템
+                            }&keywordType=keyword&gf=${genderValue}&color=${colorValue}`,
+                            "_blank"
+                          );
+                        }
+                      }}
+                    >
+                      더 알아보기
+                      <ChevronRight className="icon" size={16} />
+                    </button>
+                  </div>
+                </div>
+              ))}
+  
+              <div className="recommendation-explanation">
+                <h3>스타일 설명</h3>
+                <p>{recommendations["추천 이유와 설명"]}</p>
+              </div>
             </div>
-          );
-        })}
+          )}
+        </main>
+  
+        <nav className="bottom-nav">
+          <button 
+            className={`nav-item ${currentLocation.pathname === '/' ? 'active' : ''}`}
+            onClick={() => navigate('/')}
+          >
+            <Home size={24} />
+            <span>홈</span>
+          </button>
+          <button 
+            className={`nav-item ${currentLocation.pathname === '/inputpage' ? 'active' : ''}`}
+            onClick={() => navigate('/inputpage')}
+          >
+            <Shirt size={24} />
+            <span>코디</span>
+          </button>
+          <button 
+            className={`nav-item ${currentLocation.pathname === '/mypage' ? 'active' : ''}`}
+            onClick={() => navigate('/mypage')}
+          >
+            <User size={24} />
+            <span>마이페이지</span>
+          </button>
+        </nav>
       </div>
-
-    </div>
-  );
-}
+    );
+  }
 
 export default RecommendationPage;

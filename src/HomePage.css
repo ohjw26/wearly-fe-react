@@ -1,0 +1,180 @@
+:root {
+    --primary-color: #6366F1;
+    --background-color: #F3F4F6;
+    --card-background: #FFFFFF;
+    --text-primary: #1F2937;
+    --text-secondary: #6B7280;
+    --nav-active: #2563eb;
+  }
+  
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  
+  .home-page {
+    min-height: 100vh;
+    background-color: var(--background-color);
+    padding: 20px;
+    padding-bottom: 60px; /* 80px에서 60px로 줄임 */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+  }
+  
+  .weather-container {
+    width: 100%;
+    max-width: 480px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  
+  .weather-card {
+    background: var(--card-background);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    text-align: center;
+  }
+  
+  .location {
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+  }
+  
+  .date {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-bottom: 24px;
+  }
+  
+  .temperature {
+    font-size: 48px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 16px;
+  }
+  
+  .weather-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 24px;
+    color: var(--text-primary);
+  }
+  
+  .weather-metrics {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 24px;
+  }
+  
+  .metric {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  
+  .metric-label {
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+  
+  .metric-value {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  
+  .chart-section {
+    background: var(--card-background);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    margin-bottom: 10px; /* 20px에서 10px로 줄임 */
+  }
+  
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 60px;
+    background-color: white;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    box-shadow: 0 -1px 6px rgba(0, 0, 0, 0.1);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 8px;
+    border: none;
+    background: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: color 0.2s ease;
+    width: 33.333%;
+  }
+  
+  .nav-item span {
+    font-size: 12px;
+    font-weight: 500;
+  }
+  
+  .nav-item.active {
+    color: var(--nav-active);
+  }
+  
+  .nav-item:hover {
+    color: var(--nav-active);
+  }
+  
+  .loading, .error {
+    text-align: center;
+    padding: 20px;
+    color: var(--text-secondary);
+  }
+  
+  @supports (padding: max(0px)) {
+    .home-page {
+      padding-bottom: max(60px, calc(60px + env(safe-area-inset-bottom))); /* 80px에서 60px로 줄임 */
+    }
+    
+    .bottom-nav {
+      height: max(60px, calc(60px + env(safe-area-inset-bottom)));
+    }
+  }
+  
+  @media (max-width: 480px) {
+    .home-page {
+      padding: 16px;
+      padding-bottom: 60px; /* 80px에서 60px로 줄임 */
+    }
+    
+    .weather-card {
+      padding: 20px;
+    }
+    
+    .temperature {
+      font-size: 40px;
+    }
+    
+    .chart-section {
+      padding: 16px;
+    }
+  }
