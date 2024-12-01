@@ -1,36 +1,33 @@
 import React from "react";
-import { Line } from "react-chartjs-2";
+import { Bar } from "react-chartjs-2";
 import {
   Chart as ChartJS,
   CategoryScale,
   LinearScale,
-  PointElement,
-  LineElement,
+  BarElement,
   Title,
   Tooltip,
   Legend,
 } from "chart.js";
 
-ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend);
+ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
 const RainfallChart = ({ hourlyRainfallData = [] }) => {
-  // 시간대별 강수량 데이터
-  const labels = hourlyRainfallData.map((data) => data.time); 
-  const values = hourlyRainfallData.map((data) => data.rainfall); 
+  // 4시간 단위로 데이터 축소
+  const groupedData = hourlyRainfallData.filter((_, index) => index % 4 === 0); // 4시간 간격 데이터 추출
+  const labels = groupedData.map((data) => data.time); // 라벨
+  const values = groupedData.map((data) => data.rainfall); // 강수량 데이터
 
   const data = {
     labels,
     datasets: [
       {
-        label: "시간대별 강수량 (mm)",
+        label: "4시간 단위 강수량 (mm)",
         data: values,
-        borderColor: "rgba(75, 192, 192, 1)",
-        backgroundColor: "rgba(75, 192, 192, 0.2)", 
-        borderWidth: 2,
-        pointBackgroundColor: "rgba(75, 192, 192, 1)", 
-        pointRadius: 4, 
-        pointHoverRadius: 6, 
-        tension: 0, 
+        backgroundColor: "rgba(54, 162, 235, 0.7)", // 막대 색상
+        borderColor: "rgba(54, 162, 235, 1)",
+        borderWidth: 1,
+        borderRadius: 4, // 막대 끝 둥글게 처리
       },
     ],
   };
@@ -39,16 +36,37 @@ const RainfallChart = ({ hourlyRainfallData = [] }) => {
     responsive: true,
     plugins: {
       legend: {
-        position: "top",
+        display: false, // 범례 숨김
+      },
+      tooltip: {
+        callbacks: {
+          label: function (context) {
+            return `${context.raw} mm`;
+          },
+        },
       },
       title: {
         display: true,
+        text: "24시간 강수량 (4시간 단위)",
+        font: {
+          size: 16,
+        },
       },
     },
     scales: {
       x: {
         title: {
           display: true,
+          text: "시간",
+        },
+        ticks: {
+          color: "#666",
+          font: {
+            size: 12,
+          },
+        },
+        grid: {
+          display: false, // X축 그리드 숨김
         },
       },
       y: {
@@ -56,12 +74,28 @@ const RainfallChart = ({ hourlyRainfallData = [] }) => {
           display: true,
           text: "강수량 (mm)",
         },
-        beginAtZero: true, 
+        ticks: {
+          beginAtZero: true,
+          color: "#666",
+          font: {
+            size: 12,
+          },
+        },
+        grid: {
+          color: "#e0e0e0",
+          borderDash: [5, 5], // 점선 스타일
+        },
+      },
+    },
+    layout: {
+      padding: {
+        top: 10,
+        bottom: 10,
       },
     },
   };
 
-  return <Line data={data} options={options} />;
+  return <Bar data={data} options={options} />;
 };
 
 export default RainfallChart;

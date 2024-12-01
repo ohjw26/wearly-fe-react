@@ -4,13 +4,14 @@ import './RecommendationRecord.css';
 import colors from './colors.json';
 import gender from './gender.json';
 import { Calendar, MapPin, Sun, Clock, ArrowLeft } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 
 function RecommendationRecord() {
   const [user, setUser] = useState(null);
   const [records, setRecords] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const location = useLocation();
   const navigate = useNavigate();
 
   const handleMyPageClick = () => {

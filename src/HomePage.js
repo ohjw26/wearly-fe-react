@@ -5,17 +5,18 @@ import WeatherChart from './WeatherChart';
 import RainfallChart from './RainfallChart';
 import './HomePage.css';
 import { Home, Shirt, User } from 'lucide-react';
-import { Spin, Alert } from 'antd'; 
+import { Spin, Alert } from 'antd';
 
 function HomePage({ location, user }) {
   const navigate = useNavigate();
   const currentLocation = useLocation();
   const [weatherData, setWeatherData] = useState(null);
+  const [addressName, setAddressName] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [uvi, setUvi] = useState(null);
   const [airPollutionData, setAirPollutionData] = useState(null);
-  const [rainfallData, setRainfallData] = useState([]); 
+  const [rainfallData, setRainfallData] = useState([]);
 
   const isUserInfoComplete = () => {
     return user.name && user.age && user.height && user.weight && user.style;
@@ -23,21 +24,28 @@ function HomePage({ location, user }) {
 
   useEffect(() => {
     if (location.latitude && location.longitude) {
+      const kakaoApiKey = "a5642d85cc4c43a09ed3456818c62556";
+      const kakaoApiUrl = `https://dapi.kakao.com/v2/local/geo/coord2address.json?x=${location.longitude}&y=${location.latitude}`;
+  
       const API_KEY = 'c3e031b3ed33b62d44e256b945b8cae8';
-      const weatherUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${location.latitude}&lon=${location.longitude}&appid=${API_KEY}&units=metric`;
-      const oneCallUrl = `https://api.openweathermap.org/data/3.0/onecall?lat=${location.latitude}&lon=${location.longitude}&exclude=minutely,daily,alerts&appid=${API_KEY}&units=metric`;
+      const weatherUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${location.latitude}&lon=${location.longitude}&appid=${API_KEY}&units=metric&lang=kr`;
+      const oneCallUrl = `https://api.openweathermap.org/data/3.0/onecall?lat=${location.latitude}&lon=${location.longitude}&exclude=minutely,daily,alerts&appid=${API_KEY}&units=metric&lang=kr`;
       const airPollutionUrl = `https://api.openweathermap.org/data/2.5/air_pollution?lat=${location.latitude}&lon=${location.longitude}&appid=${API_KEY}`;
-
+  
       Promise.all([
         axios.get(weatherUrl),
         axios.get(oneCallUrl),
         axios.get(airPollutionUrl),
+        axios.get(kakaoApiUrl, { headers: { Authorization: `KakaoAK ${kakaoApiKey}` } })
       ])
-        .then(([weatherResponse, oneCallResponse, airPollutionResponse]) => {
+        .then(([weatherResponse, oneCallResponse, airPollutionResponse, kakaoResponse]) => {
           setWeatherData(weatherResponse.data);
           setUvi(oneCallResponse.data.current.uvi);
           setAirPollutionData(airPollutionResponse.data.list[0].components);
-
+  
+          const dongName = kakaoResponse.data.documents[0]?.address?.region_2depth_name || '위치 정보를 가져올 수 없습니다.';
+          setAddressName(dongName);
+  
           const hourlyRainfall = oneCallResponse.data.hourly
             .slice(0, 24)
             .map((hour) => ({
@@ -48,15 +56,17 @@ function HomePage({ location, user }) {
               rainfall: hour.rain?.['1h'] || 0,
             }));
           setRainfallData(hourlyRainfall);
-
+  
           setLoading(false);
         })
         .catch((error) => {
-          setError('날씨 정보를 가져오는 데 실패했습니다.');
+          console.error(error);
+          setError('데이터를 가져오는 데 실패했습니다.');
           setLoading(false);
         });
     }
   }, [location]);
+  
 
   const getWeatherEmoji = (weatherCode) => {
     const weatherMap = {
@@ -105,13 +115,32 @@ function HomePage({ location, user }) {
           <>
             {!isUserInfoComplete() && (
               <Alert
-                message="회원님의 정보를 입력하시면 보다 정밀한 추천이 가능합니다😊"
+                message={
+                  <>
+                    회원님의 정보를 입력하시면 보다 정밀한 추천이 가능합니다😊
+                    <button
+                      style={{
+                        marginLeft: '10px',
+                        padding: '0',
+                        background: 'none',
+                        color: '#007BFF',
+                        border: 'none',
+                        textDecoration: 'underline',
+                        cursor: 'pointer',
+                      }}
+                      onClick={() => navigate('/mypage')}
+                    >
+                      정보 입력하기
+                    </button>
+                  </>
+                }
                 type="warning"
-                showIcon
               />
             )}
+
+
             <div className="weather-card">
-              <div className="location">{weatherData.name}</div>
+              <div className="location">{addressName}</div>
               <div className="date">
                 {new Date().toLocaleDateString('ko-KR', {
                   year: 'numeric',
@@ -129,7 +158,7 @@ function HomePage({ location, user }) {
                 </span>
                 <span>{weatherData.weather[0].description}</span>
               </div>
-              
+
               <div className="weather-metrics">
                 <div className="metric">
                   <span className="metric-label">체감온도</span>
@@ -171,7 +200,7 @@ function HomePage({ location, user }) {
 
             <div className="chart-section">
               <WeatherChart location={location} />
-              {rainfallData.length > 0 && <RainfallChart hourlyRainfallData={rainfallData} />}
+              {/* {rainfallData.length > 0 && <RainfallChart hourlyRainfallData={rainfallData} />} */}
             </div>
           </>
         ) : null}

@@ -62,6 +62,7 @@ function InputPage() {
         additionalInfo: additionalInfo,
       },
     });
+
   };
 
   return (

@@ -67,6 +67,7 @@ function WeatherChart({ location }) {
             const emoji = weatherIcons[icon] || '';
             const temperature = Math.round(data.temp);
             const precipitationProbability = Math.round(data.pop * 100);
+            const rainfall = data.rain ? data.rain["1h"] || 0 : 0; // 강수량 데이터 수정
 
             return (
               <div key={index} className="weather-item">
@@ -78,9 +79,12 @@ function WeatherChart({ location }) {
                   {displayHour}
                 </p>
                 <p className="weather-item-emoji">{emoji}</p>
-                <p className="weather-item-temperature">{temperature}°</p>
-                <p className="weather-item-precipitation">
+                <p className="weather-item-temperature" style={{ fontSize: '0.8em' }}>{temperature}°</p>
+                <p className="weather-item-precipitation" style={{ fontSize: '0.8em' }}>
                   💧 {precipitationProbability}%
+                </p>
+                <p className="weather-item-rainfall" style={{ fontSize: '0.8em' }}>
+                  {rainfall}mm
                 </p>
               </div>
             );
