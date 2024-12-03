@@ -274,6 +274,11 @@ function RecommendationPage({ location }) {
     return (
       <div className="recommendation-page">
         <div className="background-pattern"></div>
+        <header className="top-bar">
+        <h1 className="wearly-logo" onClick={handleHomeClick}>
+          <span className="logo-text">Wearly</span>
+        </h1>
+      </header>
         <main className="main-content">
         {loading ? (
           <Spin tip="Loading..." size="large">

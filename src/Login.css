@@ -9,17 +9,15 @@
   --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
   --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
 }
-/*
-화면 높이를 브라우저 높이만큼
-*/
+
 .app-container {
   min-height: 100vh;
-  background-color: var(--background-color);
+  background: linear-gradient(135deg, #e0f7f5, #b3e0ff);
   position: relative;
   overflow: hidden;
 }
 
-.background-pattern {
+/* .background-pattern {
   position: absolute;
   top: 0;
   left: 0;
@@ -29,7 +27,7 @@
     radial-gradient(circle at 20% 20%, rgba(52, 152, 219, 0.05) 0%, transparent 50%),
     radial-gradient(circle at 80% 80%, rgba(46, 204, 113, 0.05) 0%, transparent 50%);
   z-index: 0;
-}
+} */
 
 .top-bar {
   position: fixed;
@@ -79,8 +77,9 @@
 
 .login-card {
   width: 100%;
-  max-width: 320px; /* Further reduced from 360px */
-  background-color: var(--card-background);
+  max-width: 320px;
+  background-color: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(10px);
   border-radius: 20px;
   box-shadow: var(--shadow-lg);
   overflow: hidden;
@@ -94,12 +93,12 @@
 }
 
 .card-header {
-  padding: 1.5rem 1.25rem 1rem; /* Further reduced padding */
+  padding: 1.5rem 1.25rem 1rem;
   text-align: center;
 }
 
 .card-title {
-  font-size: 1.5rem; /* Further reduced from 1.75rem */
+  font-size: 1.5rem;
   font-weight: 700;
   color: var(--text-primary);
   margin: 0 0 0.5rem;
@@ -111,19 +110,19 @@
 
 .card-description {
   color: var(--text-secondary);
-  font-size: 0.9rem; /* Further reduced */
+  font-size: 0.9rem;
   margin: 0;
 }
 
 .card-content {
-  padding: 0 1.25rem 1.25rem; /* Further reduced padding */
+  padding: 0 1.25rem 1.25rem;
 }
 
 .login-buttons {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem; /* Further reduced gap */
-  max-width: 240px; /* Further reduced max-width */
+  gap: 0.5rem;
+  max-width: 240px;
   margin: 0 auto;
 }
 
@@ -132,36 +131,22 @@
   width: 100%;
   padding: 0;
   border: none;
-  border-radius: 6px; /* Further reduced from 8px */
+  background: none;
+  border-radius: 0;
   overflow: hidden;
   cursor: pointer;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.2s ease;
 }
 
 .social-login-button img {
   width: 100%;
   height: auto;
   display: block;
-  transform: scale(0.95); /* Adjusted scale to fit better */
-}
-
-.button-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: rgba(0, 0, 0, 0);
-  transition: background-color 0.2s ease;
+  transform: scale(1);
 }
 
 .social-login-button:hover {
   transform: translateY(-1px);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-.social-login-button:hover .button-overlay {
-  background-color: rgba(255, 255, 255, 0.1);
 }
 
 .social-login-button:active {
@@ -169,15 +154,15 @@
 }
 
 .card-footer {
-  padding: 1rem 1.25rem; /* Further reduced padding */
+  padding: 1rem 1.25rem;
   text-align: center;
-  background-color: #f8fafc;
-  border-top: 1px solid #e2e8f0;
+  background-color: rgba(248, 250, 252, 0.8);
+  border-top: 1px solid rgba(226, 232, 240, 0.5);
 }
 
 .footer-text {
   color: var(--text-secondary);
-  font-size: 0.8rem; /* Further reduced */
+  font-size: 0.8rem;
   margin: 0;
 }
 
@@ -187,7 +172,7 @@
   }
 
   .login-card {
-    max-width: 280px; /* Further reduced for mobile */
+    max-width: 280px;
   }
 
   .card-header {
@@ -203,6 +188,6 @@
   }
 
   .login-buttons {
-    max-width: 220px; /* Further reduced for mobile */
+    max-width: 220px;
   }
 }

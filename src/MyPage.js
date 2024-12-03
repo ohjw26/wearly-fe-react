@@ -5,7 +5,6 @@ import userIcon from './assets/userIcon.png';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Edit, History, LogOut, ChevronLeft, Home, Shirt, User } from 'lucide-react';
 
-
 function MyPage() {
   const [user, setUser] = useState(null);
   const [editMode, setEditMode] = useState(false);
@@ -13,18 +12,11 @@ function MyPage() {
   const [customStyle, setCustomStyle] = useState(false);
   const navigate = useNavigate();
   const currentLocation = useLocation();
-  // const handleMyPageClick = () => {
-  //   navigate('/mypage');
-  // };
 
-  // const handleHomeClick = () => {
-  //   navigate('/');
-  // };
-  const handleBackToMain = () => {
-    navigate("/");
+  const handleHomeClick = () => {
+    navigate('/');
   };
 
-  // 사용자 데이터 가져오기
   useEffect(() => {
     axios.get('http://localhost:8081/auth/status', { withCredentials: true })
       .then(response => {
@@ -35,7 +27,6 @@ function MyPage() {
       });
   }, []);
 
-  // 사용자 정보 업데이트
   const handleUpdateUser = () => {
     setLoading(true);
     axios.post('/api/user/update', user, { withCredentials: true })
@@ -54,7 +45,6 @@ function MyPage() {
       .finally(() => setLoading(false));
   };
 
-  // 세션 기반 로그아웃
   const handleLogout = () => {
     axios.post('/auth/logout', {}, { withCredentials: true })
       .then(() => {
@@ -73,6 +63,11 @@ function MyPage() {
   return (
     <div className="my-page">
       <div className="background-pattern"></div>
+      <header className="top-bar">
+        <h1 className="wearly-logo" onClick={handleHomeClick}>
+          <span className="logo-text">Wearly</span>
+        </h1>
+      </header>
 
       <main className="main-content">
         <div className="profile-card">
@@ -93,6 +88,10 @@ function MyPage() {
                 <button className="btn btn-primary" onClick={() => navigate('/recommendations')}>
                   <History size={18} />
                   코디 추천 기록
+                </button>
+                <button className="btn btn-secondary" onClick={handleLogout}>
+                  <LogOut size={18} />
+                  로그아웃
                 </button>
               </div>
             </>
@@ -180,16 +179,6 @@ function MyPage() {
               </div>
             </form>
           )}
-          <div className="button-group">
-            <button className="btn btn-secondary" onClick={handleLogout}>
-              <LogOut size={18} />
-              로그아웃
-            </button>
-            {/* <button className="btn btn-secondary" onClick={() => navigate(-1)}>
-              <ChevronLeft size={18} />
-              뒤로가기
-            </button> */}
-          </div>
         </div>
       </main>
 

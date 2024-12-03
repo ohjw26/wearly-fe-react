@@ -12,6 +12,10 @@ function InputPage() {
   const navigate = useNavigate();
   const currentLocation = useLocation();
 
+  const handleHomeClick = () => {
+    navigate('/');
+  };
+
   const handleSetCurrentLocation = () => {
     if (!navigator.geolocation) {
       setError("현재 위치를 사용할 수 없습니다.");
@@ -66,6 +70,11 @@ function InputPage() {
 
   return (
     <div className="input-page">
+      <header className="top-bar">
+        <h1 className="wearly-logo" onClick={handleHomeClick}>
+          <span className="logo-text">Wearly</span>
+        </h1>
+      </header>
       <div className="weather-input-container">
         <h1 className="title">날씨 기반 코디 추천</h1>
         <div className="input-group">

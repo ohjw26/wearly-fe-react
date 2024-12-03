@@ -1,191 +1,243 @@
 :root {
-    --primary-color: #6366F1;
-    --background-color: #F3F4F6;
-    --card-background: #FFFFFF;
-    --text-primary: #1F2937;
-    --text-secondary: #6B7280;
-    --nav-active: #2563eb;
-  }
-  
-  body {
-    margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-  }
-  
-  .home-page {
-    min-height: 100vh;
-    background-color: var(--background-color);
-    padding: 20px;
-    padding-bottom: 60px; /* 80px에서 60px로 줄임 */
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    position: relative;
-  }
-  
-  .weather-container {
-    width: 100%;
-    max-width: 480px;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-  }
-  
-  .weather-card {
-    background: var(--card-background);
-    border-radius: 16px;
-    padding: 24px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-    text-align: center;
-  }
-  
-  .location {
-    font-size: 24px;
-    font-weight: 600;
-    color: var(--text-primary);
-    margin-bottom: 8px;
-  }
-  
-  .date {
-    font-size: 14px;
-    color: var(--text-secondary);
-    margin-bottom: 24px;
-  }
-  
-  .temperature {
-    font-size: 48px;
-    font-weight: 700;
-    color: var(--text-primary);
-    margin-bottom: 16px;
-  }
-  
-  .weather-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    margin-bottom: 24px;
-    color: var(--text-primary);
-  }
-  
-  .weather-metrics {
-    display: flex;
-    justify-content: space-around;
-    margin-top: 24px;
-  }
-  
-  .metric {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-  }
-  
-  .metric-label {
-    font-size: 14px;
-    color: var(--text-secondary);
-  }
-  
-  .metric-value {
-    font-size: 18px;
-    font-weight: 600;
-    color: var(--text-primary);
-  }
-  
-  .chart-section {
-    background: var(--card-background);
-    border-radius: 16px;
-    padding: 20px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-    margin-bottom: 10px; /* 20px에서 10px로 줄임 */
-  }
+  --primary-color: #6366F1;
+  --background-color: #F3F4F6;
+  --card-background: #FFFFFF;
+  --text-primary: #1F2937;
+  --text-secondary: #6B7280;
+  --nav-active: #2563eb;
+}
 
-  .warning-message {
-    text-align: center;
-    margin-top: 20px;
-    padding: 10px;
-    background-color: #ffe4e1;
-    color: #b22222;
-    border: 1px solid #b22222;
-    border-radius: 5px;
-    font-size: 14px;
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.home-page {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #e0f7f5, #b3e0ff);
+  padding: 20px;
+  padding-bottom: 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+.top-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 70px;
+  background-color: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(10px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-shadow: var(--shadow-sm);
+  z-index: 1000;
+}
+
+.wearly-logo {
+  margin: 0;
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.3s ease;
+}
+
+.logo-text {
+  font-size: 1.8rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: -0.5px;
+}
+
+.wearly-logo:hover {
+  transform: scale(1.05);
+}
+
+.weather-container {
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.weather-card {
+  background: rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(10px);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  text-align: center;
+}
+
+.location {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.date {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 24px;
+}
+
+.temperature {
+  font-size: 48px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 16px;
+}
+
+.weather-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 24px;
+  color: var(--text-primary);
+}
+
+.weather-metrics {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 24px;
+}
+
+.metric {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.metric-label {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.metric-value {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.chart-section {
+  background: rgba(255, 255, 255, 0.3); /* 투명한 배경 */
+  backdrop-filter: blur(10px); /* 블러 효과 */
+  border-radius: 16px; /* 모서리 둥글게 */
+  padding: 20px; /* 내부 여백 */
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* 그림자 효과 */
+  margin-bottom: 10px; /* 아래 여백 */
+  text-align: center; /* 텍스트 정렬 */
+}
+
+.hourly-forecast {
+  display: flex;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.hourly-forecast-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 14px;
+  color: var(--text-primary);
+  gap: 4px;
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 60px;
+  background-color: white;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  box-shadow: 0 -1px 6px rgba(0, 0, 0, 0.1);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px;
+  border: none;
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: color 0.2s ease;
+  width: 33.333%;
+}
+
+.nav-item span {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.nav-item.active {
+  color: var(--nav-active);
+}
+
+.nav-item:hover {
+  color: var(--nav-active);
+}
+
+.loading, .error {
+  text-align: center;
+  padding: 20px;
+  color: var(--text-secondary);
+}
+
+@supports (padding: max(0px)) {
+  .home-page {
+    padding-bottom: max(60px, calc(60px + env(safe-area-inset-bottom)));
   }
   
   .bottom-nav {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 60px;
-    background-color: white;
-    display: flex;
-    justify-content: space-around;
-    align-items: center;
-    box-shadow: 0 -1px 6px rgba(0, 0, 0, 0.1);
-    padding-bottom: env(safe-area-inset-bottom);
+    height: max(60px, calc(60px + env(safe-area-inset-bottom)));
+  }
+}
+
+@media (max-width: 480px) {
+  .home-page {
+    padding: 16px;
+    padding-bottom: 60px;
   }
   
-  .nav-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    padding: 8px;
-    border: none;
-    background: none;
-    color: var(--text-secondary);
-    cursor: pointer;
-    transition: color 0.2s ease;
-    width: 33.333%;
-  }
-  
-  .nav-item span {
-    font-size: 12px;
-    font-weight: 500;
-  }
-  
-  .nav-item.active {
-    color: var(--nav-active);
-  }
-  
-  .nav-item:hover {
-    color: var(--nav-active);
-  }
-  
-  .loading, .error {
-    text-align: center;
+  .weather-card {
     padding: 20px;
-    color: var(--text-secondary);
   }
   
-  @supports (padding: max(0px)) {
-    .home-page {
-      padding-bottom: max(60px, calc(60px + env(safe-area-inset-bottom))); /* 80px에서 60px로 줄임 */
-    }
-    
-    .bottom-nav {
-      height: max(60px, calc(60px + env(safe-area-inset-bottom)));
-    }
+  .temperature {
+    font-size: 40px;
   }
   
-  @media (max-width: 480px) {
-    .home-page {
-      padding: 16px;
-      padding-bottom: 60px; /* 80px에서 60px로 줄임 */
-    }
-    
-    .weather-card {
-      padding: 20px;
-    }
-    
-    .temperature {
-      font-size: 40px;
-    }
-    
-    .chart-section {
-      padding: 16px;
-    }
+  .chart-section {
+    padding: 16px;
   }
+}
+
+@supports (-webkit-backdrop-filter: none) or (backdrop-filter: none) {
+  .weather-card,
+  .chart-section {
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+}
