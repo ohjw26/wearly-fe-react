@@ -8,6 +8,8 @@ import "./RecommendationPage.css";
 import colors from './colors.json';
 import gender from './gender.json';
 import { ChevronRight, Home, Shirt, User } from 'lucide-react';
+import { useLoading } from './LoadingContext';
+import GlobalLoading from './GlobalLoading';
 
 function RecommendationPage({ location }) {
   const navigate = useNavigate();
@@ -150,8 +152,7 @@ function RecommendationPage({ location }) {
       // Spring 서버로 POST 요청을 보냄
       axios
         .get("/ask", {
-          params: { prompt: generatedPrompt }, // 여기에 prompt를 전달
-          withCredentials: true,
+          params: { prompt: generatedPrompt }, 
         })
         .then((response) => {
           console.log("서버로부터 받은 응답:", response.data);
@@ -276,9 +277,7 @@ function RecommendationPage({ location }) {
         <div className="background-pattern"></div>
         <main className="main-content">
         {loading ? (
-          <Spin tip="Loading..." size="large">
-            <div style={{ minHeight: "200px" }}></div>
-          </Spin>
+          <GlobalLoading/>
         ) : error ? (
           <div className="error-message">{error}</div>
         ) : weatherData ? (

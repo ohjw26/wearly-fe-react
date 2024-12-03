@@ -6,6 +6,8 @@ import RainfallChart from './RainfallChart';
 import './HomePage.css';
 import { Home, Shirt, User } from 'lucide-react';
 import { Spin, Alert } from 'antd';
+import { useLoading } from './LoadingContext';
+import GlobalLoading from './GlobalLoading';
 
 function HomePage({ location, user }) {
   const navigate = useNavigate();
@@ -26,12 +28,12 @@ function HomePage({ location, user }) {
     if (location.latitude && location.longitude) {
       const kakaoApiKey = "a5642d85cc4c43a09ed3456818c62556";
       const kakaoApiUrl = `https://dapi.kakao.com/v2/local/geo/coord2address.json?x=${location.longitude}&y=${location.latitude}`;
-  
+
       const API_KEY = 'c3e031b3ed33b62d44e256b945b8cae8';
       const weatherUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${location.latitude}&lon=${location.longitude}&appid=${API_KEY}&units=metric&lang=kr`;
       const oneCallUrl = `https://api.openweathermap.org/data/3.0/onecall?lat=${location.latitude}&lon=${location.longitude}&exclude=minutely,daily,alerts&appid=${API_KEY}&units=metric&lang=kr`;
       const airPollutionUrl = `https://api.openweathermap.org/data/2.5/air_pollution?lat=${location.latitude}&lon=${location.longitude}&appid=${API_KEY}`;
-  
+
       Promise.all([
         axios.get(weatherUrl),
         axios.get(oneCallUrl),
@@ -42,10 +44,10 @@ function HomePage({ location, user }) {
           setWeatherData(weatherResponse.data);
           setUvi(oneCallResponse.data.current.uvi);
           setAirPollutionData(airPollutionResponse.data.list[0].components);
-  
+
           const dongName = kakaoResponse.data.documents[0]?.address?.region_2depth_name || '위치 정보를 가져올 수 없습니다.';
           setAddressName(dongName);
-  
+
           const hourlyRainfall = oneCallResponse.data.hourly
             .slice(0, 24)
             .map((hour) => ({
@@ -56,7 +58,7 @@ function HomePage({ location, user }) {
               rainfall: hour.rain?.['1h'] || 0,
             }));
           setRainfallData(hourlyRainfall);
-  
+
           setLoading(false);
         })
         .catch((error) => {
@@ -66,7 +68,7 @@ function HomePage({ location, user }) {
         });
     }
   }, [location]);
-  
+
 
   const getWeatherEmoji = (weatherCode) => {
     const weatherMap = {
@@ -97,13 +99,19 @@ function HomePage({ location, user }) {
     }
   };
 
+  const getRecommendations = () => {
+    const items = [];
+    if (uvi > 7) items.push('양산', '선글라스');
+    if (airPollutionData?.pm10 > 50 || airPollutionData?.pm2_5 > 50) items.push('마스크');
+    if (rainfallData.some(r => r.rainfall > 0)) items.push('우산');
+    return items;
+  };
+
   return (
     <div className="home-page">
       <div className="weather-container">
         {loading ? (
-          <Spin tip="Loading..." size="large">
-            <div style={{ minHeight: "200px" }}></div>
-          </Spin>
+          <GlobalLoading/>
         ) : error ? (
           <Alert
             message="오류 발생"
@@ -137,7 +145,6 @@ function HomePage({ location, user }) {
                 type="warning"
               />
             )}
-
 
             <div className="weather-card">
               <div className="location">{addressName}</div>
@@ -196,6 +203,27 @@ function HomePage({ location, user }) {
                   </span>
                 </div>
               </div>
+
+              <div className="recommend-items">
+                <ul className="recommend-list">
+                  {uvi > 7 && (
+                    <li>
+                      <span role="img" aria-label="parasol">☂️</span> 자외선이 높습니다. 양산과 선글라스를 추천합니다.
+                    </li>
+                  )}
+                  {(airPollutionData?.pm10 > 75 || airPollutionData?.pm2_5 > 35) && (
+                    <li>
+                      <span role="img" aria-label="mask">😷</span> 미세먼지 또는 초미세먼지가 높습니다. 마스크를 착용하세요.
+                    </li>
+                  )}
+                  {rainfallData.some((hour) => hour.rainfall > 0) && (
+                    <li>
+                      <span role="img" aria-label="umbrella">🌂</span> 비가 예상됩니다. 우산을 준비하세요.
+                    </li>
+                  )}
+                </ul>
+              </div>
+
             </div>
 
             <div className="chart-section">

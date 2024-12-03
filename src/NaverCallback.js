@@ -1,10 +1,13 @@
 import React, { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { useLoading } from './LoadingContext';
+import GlobalLoading from './GlobalLoading';
 
 const NaverCallback = ({ setUser }) => {
   const location = useLocation();
   const navigate = useNavigate();
+  const { setLoading } = useLoading();
 
   useEffect(() => {
     const queryParams = new URLSearchParams(location.search);
@@ -12,6 +15,7 @@ const NaverCallback = ({ setUser }) => {
     const state = queryParams.get('state');
 
     if (code && state) {
+      setLoading(true);
       axios.post('http://localhost:8081/auth/naver/callback', { code, state })
         .then(response => {
           const data = response.data;
@@ -22,13 +26,14 @@ const NaverCallback = ({ setUser }) => {
             console.error("로그인 실패:", data);
           }
         })
-        .catch(error => console.error("인증 요청 실패:", error));
+        .catch(error => console.error("인증 요청 실패:", error))
+        .finally(() => setLoading(false));
     } else {
       console.error("인증 코드 또는 상태 값이 누락되었습니다.");
     }
   }, [location, navigate, setUser]);
 
-  return <div>네이버 로그인 중입니다. 잠시만 기다려 주세요...</div>;
+  return <GlobalLoading />;
 };
 
 export default NaverCallback;

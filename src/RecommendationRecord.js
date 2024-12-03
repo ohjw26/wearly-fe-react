@@ -5,6 +5,8 @@ import colors from './colors.json';
 import gender from './gender.json';
 import { Calendar, MapPin, Sun, Clock, ArrowLeft } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { useLoading } from './LoadingContext';
+import GlobalLoading from './GlobalLoading';
 
 function RecommendationRecord() {
   const [user, setUser] = useState(null);
@@ -49,10 +51,7 @@ function RecommendationRecord() {
 
   if (loading) {
     return (
-      <div className="loading-container">
-        <div className="loading-spinner"></div>
-        <p>로딩 중...</p>
-      </div>
+      <GlobalLoading/>
     );
   }
 

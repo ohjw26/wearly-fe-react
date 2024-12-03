@@ -4,7 +4,10 @@ import './MyPage.css';
 import userIcon from './assets/userIcon.png';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Edit, History, LogOut, ChevronLeft, Home, Shirt, User } from 'lucide-react';
-
+import { Spin } from 'antd';
+import { LoadingOutlined } from '@ant-design/icons';
+import 'antd/dist/reset.css';
+import GlobalLoading from './GlobalLoading';
 
 function MyPage() {
   const [user, setUser] = useState(null);
@@ -13,6 +16,7 @@ function MyPage() {
   const [customStyle, setCustomStyle] = useState(false);
   const navigate = useNavigate();
   const currentLocation = useLocation();
+  const loadingIcon = <LoadingOutlined style={{ fontSize: 48 }} spin />;
   // const handleMyPageClick = () => {
   //   navigate('/mypage');
   // };
@@ -68,7 +72,13 @@ function MyPage() {
       });
   };
 
-  if (!user) return <div className="loading">로딩 중...</div>;
+  if (loading) {
+    return (
+      <GlobalLoading/>
+    );
+  }
+
+  if (!user) return <GlobalLoading/>;
 
   return (
     <div className="my-page">

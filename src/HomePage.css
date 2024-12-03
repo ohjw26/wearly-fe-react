@@ -93,6 +93,18 @@
     font-weight: 600;
     color: var(--text-primary);
   }
+
+  .recommend-list {
+    list-style-type: none;
+    padding: 0;
+  }
+  
+  .recommend-list li {
+    margin-top: 15px; 
+    font-size: 16px; 
+    line-height: 1.6; 
+  }
+  
   
   .chart-section {
     background: var(--card-background);

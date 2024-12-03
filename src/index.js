@@ -19,7 +19,9 @@ import ReactDOM from 'react-dom/client';
 import './index.css';
 import App from './App';
 import reportWebVitals from './reportWebVitals';
-import * as serviceWorkerRegistration from './serviceWorkerRegistration'; // service worker 등록 파일 추가
+import * as serviceWorkerRegistration from './serviceWorkerRegistration'; 
+import 'antd/dist/reset.css';
+
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
