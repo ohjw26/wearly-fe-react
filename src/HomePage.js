@@ -20,6 +20,10 @@ function HomePage({ location, user }) {
   const [airPollutionData, setAirPollutionData] = useState(null);
   const [rainfallData, setRainfallData] = useState([]);
 
+  const handleHomeClick = () => {
+    navigate('/');
+  };
+
   const isUserInfoComplete = () => {
     return user.name && user.age && user.height && user.weight && user.style;
   };
@@ -109,6 +113,11 @@ function HomePage({ location, user }) {
 
   return (
     <div className="home-page">
+      <header className="top-bar">
+        <h1 className="wearly-logo" onClick={handleHomeClick}>
+          <span className="logo-text">Wearly</span>
+        </h1>
+      </header>
       <div className="weather-container">
         {loading ? (
           <GlobalLoading/>
