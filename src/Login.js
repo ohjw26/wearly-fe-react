@@ -11,12 +11,12 @@ import { LoadingOutlined } from '@ant-design/icons';
 const Login = ({ setUser }) => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
-
   const loadingIcon = <LoadingOutlined style={{ fontSize: 48 }} spin />;
 
+
   // naver
-  const NAVER_CLIENT_ID = "sV4OHlhxdW9yCIWhRVnn";
-  const NAVER_CALLBACK_URL = "http://localhost:8081/auth/naver/callback";
+  const NAVER_CLIENT_ID = process.env.REACT_APP_NAVER_CLIENT_ID;
+  const NAVER_CALLBACK_URL = process.env.REACT_APP_NAVER_CALLBACK_URL;
 
   const handleHomeClick = () => {
     navigate('/');
@@ -31,8 +31,8 @@ const Login = ({ setUser }) => {
   };
 
   // kakao
-  const K_REST_API_KEY = "a5642d85cc4c43a09ed3456818c62556";
-  const K_REDIRECT_URI = `http://localhost:3000/oauth/kakao`;
+  const K_REST_API_KEY = process.env.REACT_APP_KAKAO_REST_API_KEY;
+  const K_REDIRECT_URI = process.env.REACT_APP_KAKAO_REDIRECT_URI;
 
   const handleKakaoLogin = () => {
     setLoading(true);
@@ -42,8 +42,8 @@ const Login = ({ setUser }) => {
   };
 
   // google
-  const GOOGLE_CLIENT_ID = "315733235226-foap63h25uvsv8pd37taroedclc5uleh.apps.googleusercontent.com";
-  const GOOGLE_REDIRECT_URI = "http://localhost:8081/auth/google/callback";
+  const GOOGLE_CLIENT_ID = process.env.REACT_APP_GOOGLE_CLIENT_ID;
+  const GOOGLE_REDIRECT_URI = process.env.REACT_APP_GOOGLE_REDIRECT_URI;
 
   const handleGoogleLogin = () => {
     setLoading(true);

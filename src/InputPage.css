@@ -21,6 +21,7 @@ body {
 
 .input-page {
   min-height: 100vh;
+  padding-top: 100px;
   padding-bottom: 60px;
   position: relative;
   background: linear-gradient(135deg, #e0f7f5, #b3e0ff);

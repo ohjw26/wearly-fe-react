@@ -20,6 +20,7 @@ const KakaoCallback = ({ setUser }) => {
           const data = response.data;
           if (data.status === 'success') {
             setUser(data.user); 
+            navigate('/');
           } else {
             console.error("Kakao 로그인 실패:", data.message);
           }
@@ -31,11 +32,11 @@ const KakaoCallback = ({ setUser }) => {
     }
   }, [location, navigate, setUser]);
 
-  useEffect(() => {
-    if (setUser) {
-      navigate('/'); 
-    }
-  }, [setUser, navigate]);
+  // useEffect(() => {
+  //   if (setUser) {
+  //     navigate('/'); 
+  //   }
+  // }, [setUser, navigate]);
 
   return <GlobalLoading />;
 };
