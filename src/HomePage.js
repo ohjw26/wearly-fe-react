@@ -30,13 +30,14 @@ function HomePage({ location, user }) {
 
   useEffect(() => {
     if (location.latitude && location.longitude) {
-      const kakaoApiKey = "a5642d85cc4c43a09ed3456818c62556";
+      const kakaoApiKey = process.env.REACT_APP_KAKAO_REST_API_KEY;
+      const openWeatherApiKey = process.env.REACT_APP_OPENWEATHER_API_KEY;
+
       const kakaoApiUrl = `https://dapi.kakao.com/v2/local/geo/coord2address.json?x=${location.longitude}&y=${location.latitude}`;
 
-      const API_KEY = 'c3e031b3ed33b62d44e256b945b8cae8';
-      const weatherUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${location.latitude}&lon=${location.longitude}&appid=${API_KEY}&units=metric&lang=kr`;
-      const oneCallUrl = `https://api.openweathermap.org/data/3.0/onecall?lat=${location.latitude}&lon=${location.longitude}&exclude=minutely,daily,alerts&appid=${API_KEY}&units=metric&lang=kr`;
-      const airPollutionUrl = `https://api.openweathermap.org/data/2.5/air_pollution?lat=${location.latitude}&lon=${location.longitude}&appid=${API_KEY}`;
+      const weatherUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${location.latitude}&lon=${location.longitude}&appid=${openWeatherApiKey}&units=metric&lang=kr`;
+      const oneCallUrl = `https://api.openweathermap.org/data/3.0/onecall?lat=${location.latitude}&lon=${location.longitude}&exclude=minutely,daily,alerts&appid=${openWeatherApiKey}&units=metric&lang=kr`;
+      const airPollutionUrl = `https://api.openweathermap.org/data/2.5/air_pollution?lat=${location.latitude}&lon=${location.longitude}&appid=${openWeatherApiKey}`;
 
       Promise.all([
         axios.get(weatherUrl),

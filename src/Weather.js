@@ -8,7 +8,7 @@ export default function Weather({ location, onWeatherData, displayWeather = true
   const [error, setError] = useState(null);
   const [uvi, setUvi] = useState(null);
 
-  const API_KEY = 'c3e031b3ed33b62d44e256b945b8cae8';
+  const openWeatherApiKey = process.env.REACT_APP_OPENWEATHER_API_KEY;
 
   const weatherDescriptionMap = {
     'clear sky': '맑음',
@@ -27,9 +27,9 @@ export default function Weather({ location, onWeatherData, displayWeather = true
     if (location.latitude && location.longitude) {
       setLoading(true);
 
-      const weatherUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${location.latitude}&lon=${location.longitude}&appid=${API_KEY}&units=metric&lang=kr`;
-      const oneCallUrl = `https://api.openweathermap.org/data/3.0/onecall?lat=${location.latitude}&lon=${location.longitude}&exclude=minutely,hourly,alerts&appid=${API_KEY}&units=metric&lang=kr`;
-      const airPollutionUrl = `https://api.openweathermap.org/data/2.5/air_pollution?lat=${location.latitude}&lon=${location.longitude}&appid=${API_KEY}`;
+      const weatherUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${location.latitude}&lon=${location.longitude}&appid=${openWeatherApiKey}&units=metric&lang=kr`;
+      const oneCallUrl = `https://api.openweathermap.org/data/3.0/onecall?lat=${location.latitude}&lon=${location.longitude}&exclude=minutely,hourly,alerts&appid=${openWeatherApiKey}&units=metric&lang=kr`;
+      const airPollutionUrl = `https://api.openweathermap.org/data/2.5/air_pollution?lat=${location.latitude}&lon=${location.longitude}&appid=${openWeatherApiKey}`;
 
       Promise.all([
         axios.get(weatherUrl),

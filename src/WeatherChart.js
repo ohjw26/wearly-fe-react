@@ -7,7 +7,7 @@ function WeatherChart({ location }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const API_KEY = 'c3e031b3ed33b62d44e256b945b8cae8';
+  const openWeatherApiKey = process.env.REACT_APP_OPENWEATHER_API_KEY;
 
   const weatherIcons = {
     '01d': '☀️', '01n': '🌙',
@@ -25,7 +25,7 @@ function WeatherChart({ location }) {
     if (location.latitude && location.longitude) {
       axios
         .get(
-          `https://api.openweathermap.org/data/3.0/onecall?lat=${location.latitude}&lon=${location.longitude}&exclude=current,minutely,daily,alerts&units=metric&appid=${API_KEY}`
+          `https://api.openweathermap.org/data/3.0/onecall?lat=${location.latitude}&lon=${location.longitude}&exclude=current,minutely,daily,alerts&units=metric&appid=${openWeatherApiKey}`
         )
         .then((response) => {
           if (response.status === 200) {

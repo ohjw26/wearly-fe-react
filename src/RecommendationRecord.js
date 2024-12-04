@@ -16,13 +16,15 @@ function RecommendationRecord() {
   const location = useLocation();
   const navigate = useNavigate();
 
+  const API_BASE_URL = process.env.REACT_APP_API_BASE_URL;
+
   const handleMyPageClick = () => {
     navigate('/mypage');
   };
 
   // 사용자 데이터 가져오기
   useEffect(() => {
-    axios.get('http://localhost:8081/auth/status', { withCredentials: true })
+    axios.get(`${API_BASE_URL}/auth/status`, { withCredentials: true })
       .then(response => {
         setUser(response.data);
       })

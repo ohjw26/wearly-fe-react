@@ -18,12 +18,14 @@ function MyPage() {
   const currentLocation = useLocation();
   const loadingIcon = <LoadingOutlined style={{ fontSize: 48 }} spin />;
 
+  const API_BASE_URL = process.env.REACT_APP_API_BASE_URL;
+
   const handleHomeClick = () => {
     navigate('/');
   };
 
   useEffect(() => {
-    axios.get('http://localhost:8081/auth/status', { withCredentials: true })
+    axios.get(`${API_BASE_URL}/auth/status`, { withCredentials: true })
       .then(response => {
         setUser(response.data);
       })

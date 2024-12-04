@@ -9,6 +9,8 @@ const NaverCallback = ({ setUser }) => {
   const navigate = useNavigate();
   const { setLoading } = useLoading();
 
+  const API_BASE_URL = process.env.REACT_APP_API_BASE_URL;
+
   useEffect(() => {
     const queryParams = new URLSearchParams(location.search);
     const code = queryParams.get('code');
@@ -16,7 +18,7 @@ const NaverCallback = ({ setUser }) => {
 
     if (code && state) {
       setLoading(true);
-      axios.post('http://localhost:8081/auth/naver/callback', { code, state })
+      axios.post(`${API_BASE_URL}/auth/naver/callback`, { code, state })
         .then(response => {
           const data = response.data;
           if (data.success) {

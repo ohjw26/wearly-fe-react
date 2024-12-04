@@ -28,7 +28,7 @@ function InputPage() {
         console.log("현재 위치:", { latitude, longitude });
 
         try {
-          const kakaoApiKey = "a5642d85cc4c43a09ed3456818c62556";
+          const kakaoApiKey = process.env.REACT_APP_KAKAO_REST_API_KEY;
           const kakaoApiUrl = `https://dapi.kakao.com/v2/local/geo/coord2address.json?x=${longitude}&y=${latitude}`;
           const response = await axios.get(kakaoApiUrl, {
             headers: { Authorization: `KakaoAK ${kakaoApiKey}` },
