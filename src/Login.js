@@ -1,22 +1,21 @@
-import './Login.css'
+import './Login.css';
 import React, { useState } from "react";
-import axios from "axios";
 import { useNavigate } from 'react-router-dom';
 import kakaoLoginButtonIcon from "./assets/kakao_login_large_narrow.png";
 import naverLoginButton from "./assets/naver_login_button.png";
 import googleLoginButton from "./assets/Google_login_button.png";
 import { Spin } from 'antd';
 import { LoadingOutlined } from '@ant-design/icons';
+import { FaTshirt, FaShoePrints, FaHatWizard } from 'react-icons/fa';
 
 const Login = ({ setUser }) => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const loadingIcon = <LoadingOutlined style={{ fontSize: 48 }} spin />;
 
-
   // naver
-  const NAVER_CLIENT_ID = process.env.REACT_APP_NAVER_CLIENT_ID;
-  const NAVER_CALLBACK_URL = process.env.REACT_APP_NAVER_CALLBACK_URL;
+  const NAVER_CLIENT_ID = 'sV4OHlhxdW9yCIWhRVnn';
+  const NAVER_CALLBACK_URL = 'http://localhost:8081/auth/naver/callback';
 
   const handleHomeClick = () => {
     navigate('/');
@@ -24,7 +23,7 @@ const Login = ({ setUser }) => {
 
   const handleNaverLogin = () => {
     setLoading(true);
-    const state = Math.random().toString(36).substr(2, 11); // CSRF 방지용 state 값 생성
+    const state = Math.random().toString(36).substr(2, 11);
     const naverAuthUrl = `https://nid.naver.com/oauth2.0/authorize?response_type=code&client_id=${NAVER_CLIENT_ID}&redirect_uri=${encodeURIComponent(NAVER_CALLBACK_URL)}&state=${state}`;
     window.location.href = naverAuthUrl;
     setLoading(false);
@@ -52,13 +51,25 @@ const Login = ({ setUser }) => {
     setLoading(false);
   };
 
-  // if (loading) {
-  //   return (
-  //     <div className="loading">
-  //       <Spin indicator={<LoadingOutlined style={{ fontSize: 48 }} spin />} />
-  //     </div>
-  //   );
-  // }
+  const fashionTips = [
+    "트렌치코트는 봄, 가을의 필수 아이템입니다.",
+    "단색 티셔츠는 다양한 스타일링에 활용도가 높습니다.",
+    "액세서리로 단순한 옷차림에 포인트를 줄 수 있어요.",
+  ];
+
+  const features = [
+    { icon: <FaTshirt />, text: "개인 맞춤 스타일 추천" },
+    { icon: <FaShoePrints />, text: "트렌드 분석 및 예측" },
+    { icon: <FaHatWizard />, text: "AI 기반 코디네이션" },
+  ];
+
+  if (loading) {
+    return (
+      <div className="loading">
+        <Spin indicator={loadingIcon} />
+      </div>
+    );
+  }
 
   return (
     <div className="app-container">
@@ -99,9 +110,36 @@ const Login = ({ setUser }) => {
             <p className="footer-text">로그인하여 맞춤형 스타일 추천을 받아보세요</p>
           </div>
         </div>
+
+        <div className="decorative-elements">
+          <FaTshirt className="icon tshirt" />
+          <FaShoePrints className="icon shoes" />
+          <FaHatWizard className="icon hat" />
+        </div>
+
+        <div className="fashion-tips">
+          {fashionTips.map((tip, index) => (
+            <div key={index} className="tip-card">
+              <p>{tip}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="features-section">
+          <h3>Wearly의 주요 기능</h3>
+          <div className="features-list">
+            {features.map((feature, index) => (
+              <div key={index} className="feature-item">
+                {feature.icon}
+                <p>{feature.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
       </main>
     </div>
   );
 }
 
 export default Login;
+

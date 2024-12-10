@@ -7,7 +7,7 @@ function WeatherChart({ location }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const openWeatherApiKey = process.env.REACT_APP_OPENWEATHER_API_KEY;
+  const openWeatherApiKey = 'c3e031b3ed33b62d44e256b945b8cae8';;
 
   const weatherIcons = {
     '01d': '☀️', '01n': '🌙',

@@ -9,7 +9,7 @@ const NaverCallback = ({ setUser }) => {
   const navigate = useNavigate();
   const { setLoading } = useLoading();
 
-  const API_BASE_URL = process.env.REACT_APP_API_BASE_URL;
+  const API_BASE_URL = 'http://localhost:8081';
 
   useEffect(() => {
     const queryParams = new URLSearchParams(location.search);

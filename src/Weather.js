@@ -8,7 +8,7 @@ export default function Weather({ location, onWeatherData, displayWeather = true
   const [error, setError] = useState(null);
   const [uvi, setUvi] = useState(null);
 
-  const openWeatherApiKey = process.env.REACT_APP_OPENWEATHER_API_KEY;
+  const openWeatherApiKey = 'c3e031b3ed33b62d44e256b945b8cae8';
 
   const weatherDescriptionMap = {
     'clear sky': '맑음',

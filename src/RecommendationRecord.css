@@ -4,12 +4,15 @@
   min-height: 100vh;
   padding: 20px;
   background: linear-gradient(135deg, #e0f7f5, #b3e0ff);
+  position: relative;
+  overflow-x: hidden;
 }
 
 .record-header {
   max-width: 800px;
   margin: 0 auto 2rem;
   text-align: center;
+  position: relative;
 }
 
 .record-header h1 {
@@ -17,6 +20,10 @@
   font-weight: 700;
   color: #2c3e50;
   margin: 0;
+  background: linear-gradient(135deg, #2c3e50, #3498db);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 .record-list {
@@ -32,12 +39,25 @@
   border-radius: 16px;
   padding: 1.5rem;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
 }
 
-.record-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 12px rgba(0, 0, 0, 0.1);
+.record-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #3498db, #2ecc71);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.record-card:hover::before {
+  opacity: 1;
 }
 
 .record-info {
@@ -83,12 +103,25 @@
   background: rgba(248, 250, 252, 0.8);
   backdrop-filter: blur(5px);
   cursor: pointer;
-  transition: background-color 0.2s ease, transform 0.2s ease;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
 }
 
-.item-row:hover {
-  background: rgba(241, 245, 249, 0.9);
-  transform: translateX(5px);
+.item-row::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transform: translateX(-100%);
+  transition: transform 0.6s ease;
+}
+
+.item-row:hover::after {
+  transform: translateX(100%);
 }
 
 .item-label {
@@ -116,11 +149,7 @@
   letter-spacing: 0.02em;
   line-height: 1.6;
   text-transform: capitalize;
-  transition: color 0.2s ease-in-out;
-}
-
-.item-name:hover {
-  color: #e74c3c;
+  transition: color 0.3s ease;
 }
 
 .color-dot {
@@ -129,6 +158,11 @@
   border-radius: 50%;
   border: 2px solid white;
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease;
+}
+
+.item-row:hover .color-dot {
+  transform: scale(1.2);
 }
 
 .record-footer {
@@ -140,35 +174,6 @@
   border-top: 1px solid rgba(225, 232, 237, 0.6);
   color: #64748b;
   font-size: 0.875rem;
-}
-
-.loading-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 100vh;
-  gap: 1rem;
-  background: linear-gradient(135deg, #e0f7f5, #b3e0ff);
-}
-
-.loading-spinner {
-  width: 40px;
-  height: 40px;
-  border: 3px solid rgba(243, 243, 243, 0.8);
-  border-top: 3px solid #3498db;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-}
-
-.error-message {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 100vh;
-  color: #e74c3c;
-  font-weight: 500;
-  background: linear-gradient(135deg, #e0f7f5, #b3e0ff);
 }
 
 .empty-state {
@@ -188,42 +193,33 @@
   width: 48px;
   height: 48px;
   color: #3498db;
+  animation: pulse 2s infinite;
 }
 
-.back-button {
-  position: absolute;
-  top: 20px;
-  left: 20px;
+@keyframes pulse {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.1); opacity: 0.7; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.exit-button {
+  position: fixed;
+  bottom: 20px;
+  left: 45%;
+  transform: translateX(-50%);
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.8);
+  color: #3498db;
+  border: none;
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.75rem 1.25rem;
-  background: rgba(255, 255, 255, 0.8);
-  backdrop-filter: blur(10px);
-  border: none;
-  border-radius: 24px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  color: #3498db;
-  font-weight: 600;
-  font-size: 1.1rem;
+  justify-content: center;
   cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.back-button:hover {
-  background: rgba(248, 250, 252, 0.9);
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  transform: translateY(-1px);
-}
-
-.back-icon {
-  width: 22px;
-  height: 22px;
-}
-
-@keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  z-index: 1000;
+  backdrop-filter: blur(5px);
 }
 
 @media (max-width: 640px) {
@@ -257,25 +253,19 @@
     font-size: 1rem;
   }
 
-  .back-button {
-    top: 12px;
-    left: 12px;
-    padding: 0.6rem 1rem;
-    font-size: 1rem;
-  }
-  
-  .back-icon {
-    width: 20px;
-    height: 20px;
+  .exit-button {
+    bottom: 10px;
+    width: 40px;
+    height: 40px;
   }
 }
 
 @supports (-webkit-backdrop-filter: none) or (backdrop-filter: none) {
   .record-card,
   .item-row,
-  .empty-state,
-  .back-button {
+  .empty-state {
     -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
   }
 }
+

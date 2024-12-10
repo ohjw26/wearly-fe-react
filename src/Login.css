@@ -1,3 +1,28 @@
+@font-face {
+  font-family: 'BMJUA';
+  src: url('./assets/fonts/BMJUA.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+body, .app-container, .login-container, .login-card, .card-title, .card-description, 
+.footer-text, .tip-card, .features-section, .feature-item {
+  font-family: 'BMJUA', sans-serif;
+}
+
+:root {
+  --background-color: #e0f7f5;
+  --card-background: #ffffff;
+  --primary-color: #2c3e50;
+  --accent-color: #3498db;
+  --text-primary: #2c3e50;
+  --text-secondary: #636e72;
+  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.1);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+}
+
+
 :root {
   --background-color: #e0f7f5;
   --card-background: #ffffff;
@@ -17,7 +42,7 @@
   overflow: hidden;
 }
 
-/* .background-pattern {
+.background-pattern {
   position: absolute;
   top: 0;
   left: 0;
@@ -27,7 +52,7 @@
     radial-gradient(circle at 20% 20%, rgba(52, 152, 219, 0.05) 0%, transparent 50%),
     radial-gradient(circle at 80% 80%, rgba(46, 204, 113, 0.05) 0%, transparent 50%);
   z-index: 0;
-} */
+}
 
 .top-bar {
   position: fixed;
@@ -75,6 +100,17 @@
   z-index: 1;
 }
 
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .login-card {
   width: 100%;
   max-width: 320px;
@@ -85,6 +121,7 @@
   overflow: hidden;
   transform: translateY(0);
   transition: transform 0.3s ease, box-shadow 0.3s ease;
+  animation: fadeInUp 0.6s ease-out;
 }
 
 .login-card:hover {
@@ -135,7 +172,7 @@
   border-radius: 0;
   overflow: hidden;
   cursor: pointer;
-  transition: transform 0.2s ease;
+  transition: all 0.3s ease;
 }
 
 .social-login-button img {
@@ -143,14 +180,19 @@
   height: auto;
   display: block;
   transform: scale(1);
+  transition: transform 0.3s ease;
 }
 
 .social-login-button:hover {
-  transform: translateY(-1px);
+  transform: translateY(-2px);
 }
 
 .social-login-button:active {
   transform: translateY(0);
+}
+
+.social-login-button:hover img {
+  transform: scale(1.02);
 }
 
 .card-footer {
@@ -164,6 +206,144 @@
   color: var(--text-secondary);
   font-size: 0.8rem;
   margin: 0;
+}
+
+.decorative-elements {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.decorative-elements .icon {
+  position: absolute;
+  opacity: 0.1;
+  animation: float 6s infinite ease-in-out;
+}
+
+.decorative-elements .tshirt {
+  top: 10%;
+  left: 10%;
+  font-size: 4rem;
+  color: var(--accent-color);
+}
+
+.decorative-elements .shoes {
+  bottom: 15%;
+  right: 10%;
+  font-size: 3rem;
+  color: var(--primary-color);
+}
+
+.decorative-elements .hat {
+  top: 20%;
+  right: 15%;
+  font-size: 3.5rem;
+  color: var(--text-secondary);
+}
+
+@keyframes float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+  100% { transform: translateY(0px); }
+}
+
+.fashion-tips {
+  position: absolute;
+  left: 5%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 250px;
+}
+
+.tip-card {
+  background-color: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(10px);
+  border-radius: 10px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  box-shadow: var(--shadow-md);
+  animation: fadeInLeft 0.6s ease-out backwards;
+}
+
+.tip-card:nth-child(1) { animation-delay: 0.2s; }
+.tip-card:nth-child(2) { animation-delay: 0.4s; }
+.tip-card:nth-child(3) { animation-delay: 0.6s; }
+
+@keyframes fadeInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.features-section {
+  position: absolute;
+  right: 5%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 250px;
+  background-color: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(10px);
+  border-radius: 10px;
+  padding: 1rem;
+  box-shadow: var(--shadow-md);
+  animation: fadeInRight 0.6s ease-out backwards;
+  animation-delay: 0.8s;
+}
+
+.features-section h3 {
+  margin-top: 0;
+  color: var(--primary-color);
+  font-size: 1.2rem;
+  margin-bottom: 1rem;
+}
+
+.feature-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.feature-item svg {
+  margin-right: 0.5rem;
+  color: var(--accent-color);
+}
+
+@keyframes fadeInRight {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.loading {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(5px);
+  z-index: 1000;
+  animation: fadeInUp 0.3s ease-out;
+}
+
+@media (max-width: 1200px) {
+  .fashion-tips, .features-section {
+    display: none;
+  }
 }
 
 @media (max-width: 480px) {
@@ -191,3 +371,4 @@
     max-width: 220px;
   }
 }
+

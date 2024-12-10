@@ -61,7 +61,7 @@ function RecommendationPage({ location }) {
       if (customLocation.latitude && customLocation.longitude) {
         const fetchWeatherData = async () => {
           try {
-            const openWeatherApiKey = process.env.REACT_APP_OPENWEATHER_API_KEY;
+            const openWeatherApiKey = 'c3e031b3ed33b62d44e256b945b8cae8';
             const oneCallUrl = `https://api.openweathermap.org/data/3.0/onecall?lat=${customLocation.latitude}&lon=${customLocation.longitude}&exclude=minutely,hourly,alerts&appid=${openWeatherApiKey}&units=metric&lang=kr`;
             const airPollutionUrl = `https://api.openweathermap.org/data/2.5/air_pollution?lat=${customLocation.latitude}&lon=${customLocation.longitude}&appid=${openWeatherApiKey}`;
   

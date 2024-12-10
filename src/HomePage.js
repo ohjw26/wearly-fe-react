@@ -1,13 +1,15 @@
+'use client'
+
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
-import WeatherChart from './WeatherChart';
-import RainfallChart from './RainfallChart';
-import './HomePage.css';
-import { Home, Shirt, User } from 'lucide-react';
-import { Spin, Alert } from 'antd';
-import { useLoading } from './LoadingContext';
+import { Home, Shirt, User, Sun, Wind, Droplets } from 'lucide-react';
+import { Alert } from 'antd';
 import GlobalLoading from './GlobalLoading';
+import './HomePage.css';
+import { WiHumidity, WiRaindrop } from "react-icons/wi";
+import { FaTemperatureHigh, FaTshirt, FaShoePrints, FaHatWizard } from "react-icons/fa";
+import { RiSurgicalMaskFill, RiMistFill } from "react-icons/ri";
 
 function HomePage({ location, user }) {
   const navigate = useNavigate();
@@ -18,62 +20,39 @@ function HomePage({ location, user }) {
   const [error, setError] = useState(null);
   const [uvi, setUvi] = useState(null);
   const [airPollutionData, setAirPollutionData] = useState(null);
-  const [rainfallData, setRainfallData] = useState([]);
-
-  const handleHomeClick = () => {
-    navigate('/');
-  };
-
-  const isUserInfoComplete = () => {
-    return user.name && user.age && user.height && user.weight && user.style;
-  };
+  const [hourlyData, setHourlyData] = useState([]);
 
   useEffect(() => {
     if (location.latitude && location.longitude) {
-      const kakaoApiKey = process.env.REACT_APP_KAKAO_REST_API_KEY;
-      const openWeatherApiKey = process.env.REACT_APP_OPENWEATHER_API_KEY;
-
-      const kakaoApiUrl = `https://dapi.kakao.com/v2/local/geo/coord2address.json?x=${location.longitude}&y=${location.latitude}`;
-
-      const weatherUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${location.latitude}&lon=${location.longitude}&appid=${openWeatherApiKey}&units=metric&lang=kr`;
-      const oneCallUrl = `https://api.openweathermap.org/data/3.0/onecall?lat=${location.latitude}&lon=${location.longitude}&exclude=minutely,daily,alerts&appid=${openWeatherApiKey}&units=metric&lang=kr`;
-      const airPollutionUrl = `https://api.openweathermap.org/data/2.5/air_pollution?lat=${location.latitude}&lon=${location.longitude}&appid=${openWeatherApiKey}`;
+      const kakaoApiKey = 'a5642d85cc4c43a09ed3456818c62556';
+      const openWeatherApiKey = 'c3e031b3ed33b62d44e256b945b8cae8';
 
       Promise.all([
-        axios.get(weatherUrl),
-        axios.get(oneCallUrl),
-        axios.get(airPollutionUrl),
-        axios.get(kakaoApiUrl, { headers: { Authorization: `KakaoAK ${kakaoApiKey}` } })
+        axios.get(`https://api.openweathermap.org/data/2.5/weather?lat=${location.latitude}&lon=${location.longitude}&appid=${openWeatherApiKey}&units=metric&lang=kr`),
+        axios.get(`https://api.openweathermap.org/data/3.0/onecall?lat=${location.latitude}&lon=${location.longitude}&exclude=minutely,daily,alerts&appid=${openWeatherApiKey}&units=metric&lang=kr`),
+        axios.get(`https://api.openweathermap.org/data/2.5/air_pollution?lat=${location.latitude}&lon=${location.longitude}&appid=${openWeatherApiKey}`),
+        axios.get(`https://dapi.kakao.com/v2/local/geo/coord2address.json?x=${location.longitude}&y=${location.latitude}`, {
+          headers: { Authorization: `KakaoAK ${kakaoApiKey}` }
+        })
       ])
         .then(([weatherResponse, oneCallResponse, airPollutionResponse, kakaoResponse]) => {
           setWeatherData(weatherResponse.data);
           setUvi(oneCallResponse.data.current.uvi);
           setAirPollutionData(airPollutionResponse.data.list[0].components);
-
-          const dongName = kakaoResponse.data.documents[0]?.address?.region_2depth_name || '위치 정보를 가져올 수 없습니다.';
+          setHourlyData(oneCallResponse.data.hourly.slice(0, 12));
+          
+          const dongName = kakaoResponse.data.documents[0]?.address?.region_2depth_name || '위치 정보 없음';
           setAddressName(dongName);
-
-          const hourlyRainfall = oneCallResponse.data.hourly
-            .slice(0, 24)
-            .map((hour) => ({
-              time: new Date(hour.dt * 1000).toLocaleTimeString('ko-KR', {
-                hour: '2-digit',
-                minute: '2-digit',
-              }),
-              rainfall: hour.rain?.['1h'] || 0,
-            }));
-          setRainfallData(hourlyRainfall);
-
+          
           setLoading(false);
         })
         .catch((error) => {
           console.error(error);
-          setError('데이터를 가져오는 데 실패했습니다.');
+          setError('날씨 정보를 가져오는데 실패했습니다.');
           setLoading(false);
         });
     }
   }, [location]);
-
 
   const getWeatherEmoji = (weatherCode) => {
     const weatherMap = {
@@ -104,59 +83,26 @@ function HomePage({ location, user }) {
     }
   };
 
-  const getRecommendations = () => {
-    const items = [];
-    if (uvi > 7) items.push('양산', '선글라스');
-    if (airPollutionData?.pm10 > 50 || airPollutionData?.pm2_5 > 50) items.push('마스크');
-    if (rainfallData.some(r => r.rainfall > 0)) items.push('우산');
-    return items;
-  };
+  if (loading) return <GlobalLoading />;
+  if (error) return <Alert message="오류 발생" description={error} type="error" showIcon />;
 
   return (
     <div className="home-page">
+
       <header className="top-bar">
-        <h1 className="wearly-logo" onClick={handleHomeClick}>
+        <h1 className="wearly-logo">
           <span className="logo-text">Wearly</span>
         </h1>
       </header>
       <div className="weather-container">
-        {loading ? (
-          <GlobalLoading/>
-        ) : error ? (
-          <Alert
-            message="오류 발생"
-            description={error}
-            type="error"
-            showIcon
-          />
-        ) : weatherData ? (
+        <div className="decorative-elements">
+          <FaTshirt className="icon tshirt" />
+          <FaShoePrints className="icon shoes" />
+          <FaHatWizard className="icon hat" />
+        </div>
+        {weatherData && (
           <>
-            {!isUserInfoComplete() && (
-              <Alert
-                message={
-                  <>
-                    회원님의 정보를 입력하시면 보다 정밀한 추천이 가능합니다😊
-                    <button
-                      style={{
-                        marginLeft: '10px',
-                        padding: '0',
-                        background: 'none',
-                        color: '#007BFF',
-                        border: 'none',
-                        textDecoration: 'underline',
-                        cursor: 'pointer',
-                      }}
-                      onClick={() => navigate('/mypage')}
-                    >
-                      정보 입력하기
-                    </button>
-                  </>
-                }
-                type="warning"
-              />
-            )}
-
-            <div className="weather-card">
+            <div className="weather-card animate-fade-in">
               <div className="location">{addressName}</div>
               <div className="date">
                 {new Date().toLocaleDateString('ko-KR', {
@@ -166,82 +112,80 @@ function HomePage({ location, user }) {
                   weekday: 'long',
                 })}
               </div>
-              <div className="temperature">
+              <div className="temperature animate-bounce-in">
                 {Math.round(weatherData.main.temp)}°C
               </div>
-              <div className="weather-icon">
-                <span style={{ fontSize: '32px' }}>
-                  {getWeatherEmoji(weatherData.weather[0].icon)}
-                </span>
+              <div className="weather-icon animate-fade-in">
+                <span>{getWeatherEmoji(weatherData.weather[0].icon)}</span>
                 <span>{weatherData.weather[0].description}</span>
               </div>
-
-              <div className="weather-metrics">
-                <div className="metric">
+              <div className="weather-metrics-grid">
+                <div className="metric-box animate-slide-in" style={{ '--delay': '0s' }}>
+                  <FaTemperatureHigh className="metric-icon" />
                   <span className="metric-label">체감온도</span>
-                  <span className="metric-value">
-                    {Math.round(weatherData.main.feels_like)}°C
-                  </span>
+                  <span className="metric-value">{Math.round(weatherData.main.feels_like)}°C</span>
                 </div>
-                <div className="metric">
+                <div className="metric-box animate-slide-in" style={{ '--delay': '0.1s' }}>
+                  <WiHumidity className="metric-icon" />
                   <span className="metric-label">습도</span>
                   <span className="metric-value">{weatherData.main.humidity}%</span>
                 </div>
-                <div className="metric">
+                <div className="metric-box animate-slide-in" style={{ '--delay': '0.2s' }}>
+                  <Wind className="metric-icon" />
                   <span className="metric-label">풍속</span>
                   <span className="metric-value">{weatherData.wind.speed} m/s</span>
                 </div>
-              </div>
-
-              <div className="weather-metrics">
-                <div className="metric">
+                <div className="metric-box animate-slide-in" style={{ '--delay': '0.3s' }}>
+                  <Sun className="metric-icon" />
                   <span className="metric-label">자외선</span>
                   <span className="metric-value" style={{ color: getSeverityColor(uvi, "uv") }}>
                     {uvi !== null ? uvi.toFixed(1) : 'N/A'}
                   </span>
                 </div>
-                <div className="metric">
+                <div className="metric-box animate-slide-in" style={{ '--delay': '0.4s' }}>
+                  <RiSurgicalMaskFill className="metric-icon" />
                   <span className="metric-label">미세먼지</span>
                   <span className="metric-value" style={{ color: getSeverityColor(airPollutionData?.pm10, "pm10") }}>
                     {airPollutionData ? `${airPollutionData.pm10} µg/m³` : 'N/A'}
                   </span>
                 </div>
-                <div className="metric">
+                <div className="metric-box animate-slide-in" style={{ '--delay': '0.5s' }}>
+                  <RiMistFill className="metric-icon" />
                   <span className="metric-label">초미세먼지</span>
                   <span className="metric-value" style={{ color: getSeverityColor(airPollutionData?.pm2_5, "pm2_5") }}>
                     {airPollutionData ? `${airPollutionData.pm2_5} µg/m³` : 'N/A'}
                   </span>
                 </div>
               </div>
-
-              <div className="recommend-items">
-                <ul className="recommend-list">
-                  {uvi > 7 && (
-                    <li>
-                      <span role="img" aria-label="parasol">☂️</span> 자외선이 높습니다. 양산과 선글라스를 추천합니다.
-                    </li>
-                  )}
-                  {(airPollutionData?.pm10 > 75 || airPollutionData?.pm2_5 > 35) && (
-                    <li>
-                      <span role="img" aria-label="mask">😷</span> 미세먼지 또는 초미세먼지가 높습니다. 마스크를 착용하세요.
-                    </li>
-                  )}
-                  {rainfallData.some((hour) => hour.rainfall > 0) && (
-                    <li>
-                      <span role="img" aria-label="umbrella">🌂</span> 비가 예상됩니다. 우산을 준비하세요.
-                    </li>
-                  )}
-                </ul>
-              </div>
-
             </div>
-
-            <div className="chart-section">
-              <WeatherChart location={location} />
-              {/* {rainfallData.length > 0 && <RainfallChart hourlyRainfallData={rainfallData} />} */}
+            <div className="chart-section animate-fade-in">
+              <h3 className="forecast-title">시간별 예보</h3>
+              <div className="hourly-forecast">
+                {hourlyData.map((hour, index) => (
+                  <div key={index} className="hourly-forecast-item animate-slide-up" style={{ '--delay': `${index * 0.1}s` }}>
+                    <span className="forecast-time">
+                      {new Date(hour.dt * 1000).getHours()}시
+                    </span>
+                    <span className="forecast-icon">
+                      {getWeatherEmoji(hour.weather[0].icon)}
+                    </span>
+                    <span className="forecast-temp">
+                      {Math.round(hour.temp)}°
+                    </span>
+                    <div className="forecast-precipitation">
+                      <WiRaindrop className="precipitation-icon" />
+                      <span>{Math.round(hour.pop * 100)}%</span>
+                    </div>
+                    <div className="forecast-precipitation">
+                      <Droplets className="precipitation-icon" size={14} />
+                      <span>{hour.rain?.['1h'] || 0}mm</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </>
-        ) : null}
+        )}
       </div>
       <nav className="bottom-nav">
         <button
