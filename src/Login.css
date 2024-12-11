@@ -1,13 +1,17 @@
 @font-face {
-  font-family: 'BMJUA';
-  src: url('./assets/fonts/BMJUA.ttf') format('truetype');
+  font-family: 'Moneygraphy';
+  src: url('./assets/fonts/Moneygraphy-Rounded.ttf') format('truetype');
   font-weight: normal;
   font-style: normal;
 }
 
+* {
+  font-family: 'Moneygraphy', sans-serif;
+}
+
 body, .app-container, .login-container, .login-card, .card-title, .card-description, 
 .footer-text, .tip-card, .features-section, .feature-item {
-  font-family: 'BMJUA', sans-serif;
+  font-family: 'Moneygraphy', sans-serif;
 }
 
 :root {

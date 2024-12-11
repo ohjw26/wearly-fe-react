@@ -1,8 +1,12 @@
 @font-face {
-  font-family: 'BMJUA';
-  src: url('./assets/fonts/BMJUA.ttf') format('truetype');
+  font-family: 'Moneygraphy';
+  src: url('./assets/fonts/Moneygraphy-Rounded.ttf') format('truetype');
   font-weight: normal;
   font-style: normal;
+}
+
+* {
+  font-family: 'Moneygraphy', sans-serif;
 }
 
 :root {
