@@ -1,6 +1,6 @@
 @font-face {
-  font-family: 'Pretendard';
-  src: url('./assets/fonts/Pretendard-Regular.ttf') format('truetype');
+  font-family: 'Moneygraphy';
+  src: url('./assets/fonts/Moneygraphy-Rounded.ttf') format('truetype');
   font-weight: normal;
   font-style: normal;
 }
@@ -16,57 +16,57 @@
 
 body {
   margin: 0;
-  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-family: 'Moneygraphy', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 .home-page {
-  font-family: 'Pretendard', sans-serif;
+  font-family: 'Moneygraphy', sans-serif;
 }
 
 .top-bar {
-  font-family: 'Pretendard', sans-serif;
+  font-family: 'Moneygraphy', sans-serif;
 }
 
 .wearly-logo {
-  font-family: 'Pretendard', sans-serif;
+  font-family: 'Moneygraphy', sans-serif;
 }
 
 .logo-text {
-  font-family: 'Pretendard', sans-serif;
+  font-family: 'Moneygraphy', sans-serif;
 }
 
 .weather-container {
-  font-family: 'Pretendard', sans-serif;
+  font-family: 'Moneygraphy', sans-serif;
 }
 
 .weather-card {
-  font-family: 'Pretendard', sans-serif;
+  font-family: 'Moneygraphy', sans-serif;
 }
 
 .location, .date, .temperature, .weather-icon, .metric-label, .metric-value {
-  font-family: 'Pretendard', sans-serif;
+  font-family: 'Moneygraphy', sans-serif;
 }
 
 .chart-section {
-  font-family: 'Pretendard', sans-serif;
+  font-family: 'Moneygraphy', sans-serif;
 }
 
 .forecast-title {
-  font-family: 'Pretendard', sans-serif;
+  font-family: 'Moneygraphy', sans-serif;
 }
 
 .hourly-forecast-item {
-  font-family: 'Pretendard', sans-serif;
+  font-family: 'Moneygraphy', sans-serif;
 }
 
 .bottom-nav {
-  font-family: 'Pretendard', sans-serif;
+  font-family: 'Moneygraphy', sans-serif;
 }
 
 .nav-item {
-  font-family: 'Pretendard', sans-serif;
+  font-family: 'Moneygraphy', sans-serif;
 }
 
 

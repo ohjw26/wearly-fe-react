@@ -21,6 +21,11 @@ function HomePage({ location, user }) {
   const [uvi, setUvi] = useState(null);
   const [airPollutionData, setAirPollutionData] = useState(null);
   const [hourlyData, setHourlyData] = useState([]);
+  const [rainfallData, setRainfallData] = useState([]);
+
+  const isUserInfoComplete = () => {
+    return user.name && user.age && user.height && user.weight && user.style;
+  };
 
   useEffect(() => {
     if (location.latitude && location.longitude) {
@@ -43,6 +48,17 @@ function HomePage({ location, user }) {
           
           const dongName = kakaoResponse.data.documents[0]?.address?.region_2depth_name || '위치 정보 없음';
           setAddressName(dongName);
+
+          const hourlyRainfall = oneCallResponse.data.hourly
+            .slice(0, 24)
+            .map((hour) => ({
+              time: new Date(hour.dt * 1000).toLocaleTimeString('ko-KR', {
+                hour: '2-digit',
+                minute: '2-digit',
+              }),
+              rainfall: hour.rain?.['1h'] || 0,
+            }));
+          setRainfallData(hourlyRainfall);
           
           setLoading(false);
         })
@@ -83,6 +99,14 @@ function HomePage({ location, user }) {
     }
   };
 
+  const getRecommendations = () => {
+    const items = [];
+    if (uvi > 7) items.push('양산', '선글라스');
+    if (airPollutionData?.pm10 > 50 || airPollutionData?.pm2_5 > 50) items.push('마스크');
+    if (rainfallData.some(r => r.rainfall > 0)) items.push('우산');
+    return items;
+  };
+
   if (loading) return <GlobalLoading />;
   if (error) return <Alert message="오류 발생" description={error} type="error" showIcon />;
 
@@ -102,6 +126,30 @@ function HomePage({ location, user }) {
         </div>
         {weatherData && (
           <>
+            {!isUserInfoComplete() && (
+              <Alert
+                message={
+                  <>
+                    회원님의 정보를 입력해주시면 보다 정밀한 추천이 가능합니다😊
+                    <button
+                      style={{
+                        marginLeft: '10px',
+                        padding: '0',
+                        background: 'none',
+                        color: '#007BFF',
+                        border: 'none',
+                        textDecoration: 'underline',
+                        cursor: 'pointer',
+                      }}
+                      onClick={() => navigate('/mypage')}
+                    >
+                      정보 입력하기
+                    </button>
+                  </>
+                }
+                type="warning"
+              />
+            )}
             <div className="weather-card animate-fade-in">
               <div className="location">{addressName}</div>
               <div className="date">
@@ -158,6 +206,27 @@ function HomePage({ location, user }) {
                 </div>
               </div>
             </div>
+
+            <div className="recommend-items">
+                <ul className="recommend-list">
+                  {uvi > 7 && (
+                    <li>
+                      <span role="img" aria-label="parasol">☂️</span> 자외선이 높습니다. 양산과 선글라스를 추천합니다.
+                    </li>
+                  )}
+                  {(airPollutionData?.pm10 > 75 || airPollutionData?.pm2_5 > 35) && (
+                    <li>
+                      <span role="img" aria-label="mask">😷</span> 미세먼지 또는 초미세먼지가 높습니다. 마스크를 착용하세요.
+                    </li>
+                  )}
+                  {rainfallData.some((hour) => hour.rainfall > 0) && (
+                    <li>
+                      <span role="img" aria-label="umbrella">🌂</span> 비가 예상됩니다. 우산을 준비하세요.
+                    </li>
+                  )}
+                </ul>
+            </div>
+
             <div className="chart-section animate-fade-in">
               <h3 className="forecast-title">시간별 예보</h3>
               <div className="hourly-forecast">

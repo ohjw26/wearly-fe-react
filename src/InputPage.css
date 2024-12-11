@@ -1,3 +1,10 @@
+@font-face {
+  font-family: 'Moneygraphy';
+  src: url('./assets/fonts/Moneygraphy-Rounded.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
 :root {
   --background-color: #e0f7f5;
   --card-background: rgba(255, 255, 255, 0.8);

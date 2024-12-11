@@ -10,6 +10,134 @@ import gender from './gender.json';
 import { ChevronRight, Home, Shirt, User } from 'lucide-react';
 import { useLoading } from './LoadingContext';
 import GlobalLoading from './GlobalLoading';
+import { 
+  WiDaySunny, 
+  WiNightClear, 
+  WiDayCloudy, 
+  WiNightAltCloudy, 
+  WiCloud, 
+  WiCloudy, 
+  WiRain, 
+  WiDayRain, 
+  WiNightAltRain, 
+  WiThunderstorm, 
+  WiSnow, 
+  WiDaySnow, 
+  WiNightAltSnow, 
+  WiFog,
+  WiHumidity, 
+  WiStrongWind, 
+  WiSunrise, 
+  WiDust,
+  WiThermometer,
+  WiMoonAltWaxingCrescent4
+} from 'react-icons/wi';
+import { FaTemperatureHigh, FaTshirt, FaShoePrints, FaHatWizard } from "react-icons/fa";
+import { RiSurgicalMaskFill, RiMistFill } from "react-icons/ri";
+
+const WeatherCard = ({ weatherData, addressName, customDate }) => {
+  const formatDate = (dateString) => {
+    const date = new Date(dateString);
+    const year = date.getFullYear();
+    const month = date.getMonth() + 1;
+    const day = date.getDate();
+    const weekDay = new Intl.DateTimeFormat('ko-KR', { weekday: 'long' }).format(date);
+    return `${year}년 ${month}월 ${day}일 ${weekDay}`;
+  };
+
+  const getAirQualityColor = (value) => {
+    if (value > 50) return 'danger';
+    if (value > 30) return 'warning';
+    return '';
+  };
+
+  const getSeverityColor = (value, type) => {
+    if (type === 'uv') {
+      if (value <= 2) return 'green';
+      if (value <= 5) return '#FFD700';
+      if (value <= 7) return 'orange';
+      return 'red';
+    } else if (type === 'pm10' || type === 'pm2_5') {
+      if (value <= 15) return 'green';
+      if (value <= 35) return '#FFD700';
+      if (value <= 75) return 'orange';
+      return 'red';
+    }
+  };
+
+  return (
+    <div className="weather-card">
+      <h2 className="weather-location">{addressName}</h2>
+      <div className="weather-date">
+        {formatDate(customDate || new Date())}
+      </div>
+      
+      <div className="weather-main">
+        <div className="weather-temp-main">
+          {Math.round(weatherData.temp)}°C
+        </div>
+        <div className="weather-desc">
+          <WiMoonAltWaxingCrescent4 />
+          {weatherData.description}
+        </div>
+      </div>
+
+      <div className="weather-info">
+        <div className="weather-row">
+          <div className="weather-icon">
+            <WiThermometer />
+          </div>
+          <span className="weather-label">체감온도</span>
+          <span className="weather-value">{Math.round(weatherData.temp)}°C</span>
+        </div>
+
+        <div className="weather-row">
+          <div className="weather-icon">
+            <WiHumidity />
+          </div>
+          <span className="weather-label">습도</span>
+          <span className="weather-value" >{weatherData.humidity}%</span>
+        </div>
+
+        <div className="weather-row">
+          <div className="weather-icon">
+            <WiStrongWind />
+          </div>
+          <span className="weather-label">풍속</span>
+          <span className="weather-value">{weatherData.windSpeed} m/s</span>
+        </div>
+
+        <div className="weather-row">
+          <div className="weather-icon">
+            <WiDaySunny />
+          </div>
+          <span className="weather-label">자외선</span>
+          <span className="weather-value" style={{ color: getSeverityColor(weatherData.uvi, "uv") }}>{weatherData.uvi}</span>
+        </div>
+
+        <div className="weather-row">
+          <div className="weather-icon">
+            <RiSurgicalMaskFill />
+          </div>
+          <span className="weather-label">미세먼지</span>
+          <span className={`weather-value ${getAirQualityColor(weatherData.airPollution.pm10)}`} style={{ color: getSeverityColor(weatherData.airPollutionData?.pm10, "pm10") }} >
+            {weatherData.airPollution.pm10}
+          </span>
+        </div>
+
+        <div className="weather-row">
+          <div className="weather-icon">
+            <RiMistFill />
+          </div>
+          <span className="weather-label">초미세먼지</span>
+          <span className={`weather-value ${getAirQualityColor(weatherData.airPollution.pm2_5)}`} style={{ color: getSeverityColor(weatherData.airPollutionData?.pm2_5, "pm2_5") }} >
+            {weatherData.airPollution.pm2_5}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+};
 
 function RecommendationPage({ location }) {
   const navigate = useNavigate();
@@ -25,6 +153,8 @@ function RecommendationPage({ location }) {
   const [error, setError] = useState(null);
   const [user, setUser] = useState(null);
   const [images, setImages] = useState({});
+  const [uvi, setUvi] = useState(null);
+  const [airPollutionData, setAirPollutionData] = useState(null);
   const availableColors = Object.keys(colors);
   const [recommendations, setRecommendations] = useState(null); 
   const additionalInfo = state?.additionalInfo || "";
@@ -35,6 +165,15 @@ function RecommendationPage({ location }) {
 
   const handleHomeClick = () => {
     navigate("/");
+  };
+
+  const extractJsonFromContent = (content) => {
+    // JSON 데이터 추출
+    const jsonMatch = content.match(/\{[\s\S]*\}/); // '{'로 시작해서 '}'로 끝나는 데이터 찾기
+    if (jsonMatch) {
+      return jsonMatch[0]; // JSON 문자열 반환
+    }
+    throw new Error("JSON 형식 데이터를 찾을 수 없습니다.");
   };
 
   // 사용자 데이터 가져오기
@@ -78,6 +217,8 @@ function RecommendationPage({ location }) {
             const forecastDate = new Date(day.dt * 1000).setHours(0, 0, 0, 0); // Convert UTC to Local Date
             return forecastDate === selectedDate;
           });
+
+          
   
     
             if (matchingWeather) {
@@ -111,6 +252,37 @@ function RecommendationPage({ location }) {
         fetchWeatherData();
       }
     }, [customLocation, customDate]);
+
+    const getWeatherEmoji = (weatherCode) => {
+      const weatherMap = {
+        '01d': '☀️', '01n': '🌙',
+        '02d': '⛅', '02n': '☁️',
+        '03d': '☁️', '03n': '☁️',
+        '04d': '☁️', '04n': '☁️',
+        '09d': '🌧️', '09n': '🌧️',
+        '10d': '🌦️', '10n': '🌧️',
+        '11d': '⛈️', '11n': '⛈️',
+        '13d': '❄️', '13n': '❄️',
+        '50d': '🌫️', '50n': '🌫️',
+      };
+      return weatherMap[weatherCode] || '🌈';
+    };
+
+    const getSeverityColor = (value, type) => {
+      if (type === 'uv') {
+        if (value <= 2) return 'green';
+        if (value <= 5) return '#FFD700';
+        if (value <= 7) return 'orange';
+        return 'red';
+      } else if (type === 'pm10' || type === 'pm2_5') {
+        if (value <= 15) return 'green';
+        if (value <= 35) return '#FFD700';
+        if (value <= 75) return 'orange';
+        return 'red';
+      }
+    };
+
+    
 
   // 날씨 데이터를 받아와서 OpenAI API에 요청
   const generatePrompt = (weatherData, user) => {
@@ -151,30 +323,36 @@ function RecommendationPage({ location }) {
 
       // Spring 서버로 POST 요청을 보냄
       axios
-        .get("/ask", {
-          params: { prompt: generatedPrompt }, 
-          timeout: 60000,
-        })
-        .then((response) => {
-          console.log("서버로부터 받은 응답:", response.data);
+  .get("/ask", {
+    params: { prompt: generatedPrompt }, 
+  })
+  .then((response) => {
+    console.log("서버로부터 받은 응답:", response.data);
 
-          const content = response.data.choices[0].message.content;
-          try {
-            const parsedRecommendations = JSON.parse(content); // JSON 형식으로 변환
-            setRecommendations(parsedRecommendations);
-            fetchImagesForRecommendations(parsedRecommendations);
-            console.log("서버로부터 받은 응답 전체:", response.data);
-            console.log("추천 데이터:", parsedRecommendations);
-          } catch (error) {
-            console.error("추천 데이터 파싱 오류:", error);
-          }
-          setResponse(response.data);
-          setLoading(false);
-        })
-        .catch((error) => {
-          setError("OpenAI API 요청 실패: " + error.message);
-          setLoading(false);
-        });
+    const content = response.data.choices[0].message.content;
+
+    try {
+      // JSON 데이터만 추출
+      const jsonString = extractJsonFromContent(content);
+      const parsedRecommendations = JSON.parse(jsonString);
+
+      // 추천 데이터 상태 업데이트
+      setRecommendations(parsedRecommendations);
+      fetchImagesForRecommendations(parsedRecommendations);
+      console.log("추천 데이터:", parsedRecommendations);
+    } catch (error) {
+      console.error("추천 데이터 파싱 오류:", error.message);
+      console.log("응답 내용:", content); // 디버깅용
+    }
+
+    setResponse(response.data);
+    setLoading(false);
+  })
+  .catch((error) => {
+    setError("OpenAI API 요청 실패: " + error.message);
+    setLoading(false);
+  });
+        
     }
   }, [weatherData, user]);
 
@@ -288,37 +466,11 @@ function RecommendationPage({ location }) {
         ) : error ? (
           <div className="error-message">{error}</div>
         ) : weatherData ? (
-            <div className="weather-card">
-              <h2 className="weather-title">
-                {customDate || new Date().toLocaleDateString()} {addressName}의 날씨
-              </h2>
-              <div className="weather-info">
-                <div className="weather-row">
-                  <span className="weather-label">날씨</span>
-                  <span className="weather-value">{weatherData.description}</span>
-                </div>
-                <div className="weather-row">
-                  <span className="weather-label">현재 온도</span>
-                  <span className="weather-value">{weatherData.temp}°C</span>
-                </div>
-                <div className="weather-row">
-                  <span className="weather-label">습도</span>
-                  <span className="weather-value">{weatherData.humidity}%</span>
-                </div>
-                <div className="weather-row">
-                  <span className="weather-label">풍속</span>
-                  <span className="weather-value">{weatherData.windSpeed} m/s</span>
-                </div>
-                <div className="weather-row">
-                  <span className="weather-label">자외선</span>
-                  <span className="weather-value">{weatherData.uvi}</span>
-                </div>
-                <div className="weather-row">
-                  <span className="weather-label">미세먼지</span>
-                  <span className="weather-value">{weatherData.airPollution.pm10} µg/m³</span>
-                </div>
-              </div>
-            </div>
+          <WeatherCard 
+          weatherData={weatherData} 
+          addressName={addressName} 
+          customDate={customDate} 
+          />
           ) : location?.latitude && location?.longitude ? (
             <Weather
               location={location}
