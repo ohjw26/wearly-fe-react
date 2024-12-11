@@ -15,7 +15,7 @@ const KakaoCallback = ({ setUser }) => {
 
     if (code) {
       setLoading(true);
-      axios.get(`/auth/kakao/callback?code=${code}`)
+      axios.get(`/auth/kakao/callback?code=${code}`, { withCredentials: true }) 
         .then(response => {
           const data = response.data;
           if (data.status === 'success') {

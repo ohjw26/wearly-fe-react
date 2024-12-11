@@ -153,6 +153,7 @@ function RecommendationPage({ location }) {
       axios
         .get("/ask", {
           params: { prompt: generatedPrompt }, 
+          timeout: 60000,
         })
         .then((response) => {
           console.log("서버로부터 받은 응답:", response.data);
@@ -162,6 +163,7 @@ function RecommendationPage({ location }) {
             const parsedRecommendations = JSON.parse(content); // JSON 형식으로 변환
             setRecommendations(parsedRecommendations);
             fetchImagesForRecommendations(parsedRecommendations);
+            console.log("서버로부터 받은 응답 전체:", response.data);
             console.log("추천 데이터:", parsedRecommendations);
           } catch (error) {
             console.error("추천 데이터 파싱 오류:", error);
