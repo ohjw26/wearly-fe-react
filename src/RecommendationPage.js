@@ -45,11 +45,11 @@ const WeatherCard = ({ weatherData, addressName, customDate }) => {
     return `${year}년 ${month}월 ${day}일 ${weekDay}`;
   };
 
-  const getAirQualityColor = (value) => {
-    if (value > 50) return 'danger';
-    if (value > 30) return 'warning';
-    return '';
-  };
+  // const getAirQualityColor = (value) => {
+  //   if (value > 50) return 'danger';
+  //   if (value > 30) return 'warning';
+  //   return '';
+  // };
 
   const getSeverityColor = (value, type) => {
     if (type === 'uv') {
@@ -112,7 +112,7 @@ const WeatherCard = ({ weatherData, addressName, customDate }) => {
             <WiDaySunny />
           </div>
           <span className="weather-label">자외선</span>
-          <span className="weather-value" style={{ color: getSeverityColor(weatherData.uvi, "uv") }}>{weatherData.uvi}</span>
+          <span className="weather-value" style={{ color: `${getSeverityColor(weatherData.uvi, "uv")} !important` }}>{weatherData.uvi}</span>
         </div>
 
         <div className="weather-row">
@@ -120,7 +120,7 @@ const WeatherCard = ({ weatherData, addressName, customDate }) => {
             <RiSurgicalMaskFill />
           </div>
           <span className="weather-label">미세먼지</span>
-          <span className={`weather-value ${getAirQualityColor(weatherData.airPollution.pm10)}`} style={{ color: getSeverityColor(weatherData.airPollutionData?.pm10, "pm10") }} >
+          <span className="weather-value" style={{ color: `${getSeverityColor(weatherData.airPollution?.pm10, "pm10")} !important` }} >
             {weatherData.airPollution.pm10}
           </span>
         </div>
@@ -130,7 +130,7 @@ const WeatherCard = ({ weatherData, addressName, customDate }) => {
             <RiMistFill />
           </div>
           <span className="weather-label">초미세먼지</span>
-          <span className={`weather-value ${getAirQualityColor(weatherData.airPollution.pm2_5)}`} style={{ color: getSeverityColor(weatherData.airPollutionData?.pm2_5, "pm2_5") }} >
+          <span className="weather-value" style={{ color: `${getSeverityColor(weatherData.airPollutionData?.pm2_5, "pm2_5")} !important` }} >
             {weatherData.airPollution.pm2_5}
           </span>
         </div>
@@ -267,21 +267,6 @@ function RecommendationPage({ location }) {
       };
       return weatherMap[weatherCode] || '🌈';
     };
-
-    const getSeverityColor = (value, type) => {
-      if (type === 'uv') {
-        if (value <= 2) return 'green';
-        if (value <= 5) return '#FFD700';
-        if (value <= 7) return 'orange';
-        return 'red';
-      } else if (type === 'pm10' || type === 'pm2_5') {
-        if (value <= 15) return 'green';
-        if (value <= 35) return '#FFD700';
-        if (value <= 75) return 'orange';
-        return 'red';
-      }
-    };
-
     
 
   // 날씨 데이터를 받아와서 OpenAI API에 요청
